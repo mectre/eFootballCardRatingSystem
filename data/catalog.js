@@ -1,0 +1,62 @@
+/*
+ * Shared eFootball attribute, breakpoint, and Show Time skill catalog.
+ * Position configs choose which attributes to score and assign their weights.
+ */
+window.EFOOTBALL_CARD_RATING_CATALOG = {
+  schemaVersion: 1,
+  attributes: [
+    { id: "attacking_awareness", label: { en: "Attacking Awareness", zh: "进攻意识", ja: "オフェンスセンス" }, breakpoint: 90, aliases: ["攻撃意識"] },
+    { id: "ball_control", label: { en: "Ball Control", zh: "控球", ja: "ボールコントロール" }, breakpoint: 90, aliases: ["停球"] },
+    { id: "dribbling", label: { en: "Dribbling", zh: "盘球", ja: "ドリブル" }, breakpoint: 90, aliases: ["盘带", "带球"] },
+    { id: "tight_possession", label: { en: "Tight Possession", zh: "紧密控球", ja: "ボールキープ" }, breakpoint: 90, aliases: ["小范围控球"] },
+    { id: "low_pass", label: { en: "Low Pass", zh: "地面传球", ja: "グラウンダーパス" }, breakpoint: 90, aliases: ["低传", "短传"] },
+    { id: "lofted_pass", label: { en: "Lofted Pass", zh: "空中传球", ja: "フライパス" }, breakpoint: 90, aliases: ["高空传球", "长传"] },
+    { id: "finishing", label: { en: "Finishing", zh: "射门", ja: "決定力" }, breakpoint: 90, aliases: ["射门能力", "终结"] },
+    { id: "heading", label: { en: "Heading", zh: "头球", ja: "ヘディング" }, breakpoint: 90, aliases: ["头球能力"] },
+    { id: "set_piece_taking", label: { en: "Set Piece Taking", zh: "定位球", ja: "プレースキック" }, breakpoint: null, aliases: ["定位球能力"] },
+    { id: "curl", label: { en: "Curl", zh: "弧度", ja: "カーブ" }, breakpoint: null, aliases: ["弧线", "弧线球", "旋转"] },
+    { id: "defensive_awareness", label: { en: "Defensive Awareness", zh: "防守意识", ja: "ディフェンスセンス" }, breakpoint: 90, aliases: ["防守反应"] },
+    { id: "tackling", label: { en: "Tackling", zh: "抢断", ja: "ボール奪取" }, breakpoint: 90, aliases: ["铲球"] },
+    { id: "aggression", label: { en: "Aggression", zh: "积极性", ja: "アグレッシブネス" }, breakpoint: 90, aliases: ["侵略性", "逼抢积极性"] },
+    { id: "defensive_engagement", label: { en: "Defensive Engagement", zh: "防守参与度", ja: "守備意識" }, breakpoint: 90, aliases: ["防守积极性"] },
+    { id: "gk_awareness", label: { en: "GK Awareness", zh: "门将意识", ja: "GKセンス" }, breakpoint: null, aliases: ["守门员意识"] },
+    { id: "gk_catching", label: { en: "GK Catching", zh: "接球", ja: "キャッチング" }, breakpoint: null, aliases: ["门将接球"] },
+    { id: "gk_parrying", label: { en: "GK Parrying", zh: "扑救", ja: "クリアリング" }, breakpoint: null, aliases: ["击球", "门将扑救"] },
+    { id: "gk_reflexes", label: { en: "GK Reflexes", zh: "反应", ja: "コラプシング" }, breakpoint: null, aliases: ["门将反应"] },
+    { id: "gk_reach", label: { en: "GK Reach", zh: "覆盖范围", ja: "ディフレクティング" }, breakpoint: null, aliases: ["臂展", "门将范围"] },
+    { id: "speed", label: { en: "Speed", zh: "速度", ja: "スピード" }, breakpoint: 90, aliases: ["冲刺速度"] },
+    { id: "acceleration", label: { en: "Acceleration", zh: "加速", ja: "瞬発力" }, breakpoint: 90, aliases: ["加速度"] },
+    { id: "kicking_power", label: { en: "Kicking Power", zh: "脚下力量", ja: "キック力" }, breakpoint: null, aliases: ["射门力量", "踢球力量"] },
+    { id: "jumping", label: { en: "Jumping", zh: "弹跳", ja: "ジャンプ" }, breakpoint: null, aliases: ["跳起", "跳跃"] },
+    { id: "physical_contact", label: { en: "Physical Contact", zh: "身体接触", ja: "フィジカルコンタクト" }, breakpoint: null, aliases: ["身体对抗", "身体接触能力"] },
+    { id: "balance", label: { en: "Balance", zh: "平衡", ja: "ボディコントロール" }, breakpoint: null, aliases: ["身体平衡"] },
+    { id: "stamina", label: { en: "Stamina", zh: "体力", ja: "スタミナ" }, breakpoint: null, aliases: ["耐力"] }
+  ],
+  skills: [
+    { id: "phenomenal_finishing", label: { en: "Phenomenal Finishing", zh: "无定形射门", ja: "フェノミナルフィニッシュ" }, aliases: ["无定型射门", "フェノメナルフィニッシュ"] },
+    { id: "snap_strike", label: { en: "Snap Strike", zh: "瞬发射门", ja: "スナップストライク" }, aliases: [] },
+    { id: "phenomenal_pass", label: { en: "Phenomenal Pass", zh: "无定型传球", ja: "フェノミナルパス" }, aliases: ["Phenomenal Passing", "无定形传球", "フェノメナルパス"] },
+    { id: "visionary_pass", label: { en: "Visionary Pass", zh: "到位传球", ja: "ビジョナリーパス" }, aliases: [] },
+    { id: "game_changing_pass", label: { en: "Game-Changing Pass", zh: "翻盘传球", ja: "ゲームチェンジパス" }, aliases: ["Game Changing Pass", "ゲームチェンジングパス"] },
+    { id: "edged_crossing", label: { en: "Edged Crossing", zh: "落叶式横传", ja: "エッジクロス" }, aliases: [] },
+    { id: "blitz_curler", label: { en: "Blitz Curler", zh: "弧线落叶射门", ja: "ブリッツカーブ" }, aliases: [] },
+    { id: "low_screamer", label: { en: "Low Screamer", zh: "掠地瞬击", ja: "ロースクリーマー" }, aliases: [] },
+    { id: "momentum_dribbling", label: { en: "Momentum Dribbling", zh: "旋风盘带", ja: "モメンタムドリブル" }, aliases: [] },
+    { id: "magnetic_feet", label: { en: "Magnetic Feet", zh: "磁力脚", ja: "マグネットフィート" }, aliases: [] },
+    { id: "acceleration_burst", label: { en: "Acceleration Burst", zh: "瞬间加速", ja: "アクセルバースト" }, aliases: [] },
+    { id: "bullet_header", label: { en: "Bullet Header", zh: "炮弹头球", ja: "バレットヘッド" }, aliases: [] },
+    { id: "aerial_fort", label: { en: "Aerial Fort", zh: "空中堡垒", ja: "エアリアルフォート" }, aliases: ["Aerial Forte"] },
+    { id: "fortress", label: { en: "Fortress", zh: "后防领袖", ja: "フォートレス" }, aliases: [] },
+    { id: "long_reach_tackle", label: { en: "Long-Reach Tackle", zh: "伸脚抢截", ja: "ロングリーチタックル" }, aliases: ["Long Reach Tackle"] },
+    { id: "shadow_hunt", label: { en: "Shadow Hunt", zh: "紧急回防", ja: "シャドウハント" }, aliases: [] },
+    { id: "power_tackle", label: { en: "Power Tackle", zh: "强力抢断", ja: "パワータックル" }, aliases: [] },
+    { id: "attack_trigger", label: { en: "Attack Trigger", zh: "进攻号手", ja: "アタックトリガー" }, aliases: [] },
+    { id: "willpower", label: { en: "Willpower", zh: "百折不挠", ja: "ウィルパワー" }, aliases: ["Will Power"] },
+    { id: "gk_directing_defence", label: { en: "GK Directing Defence", zh: "门将指挥防线", ja: "GKディレクティングディフェンス" }, aliases: ["GK Directing Defense", "GK Direct Defending", "GKディレクティングDF"] },
+    { id: "gk_spirit_roar", label: { en: "GK Spirit Roar", zh: "门神战吼", ja: "GKスピリットロア" }, aliases: [] },
+    { id: "surgical_assist", label: { en: "Surgical Assist", zh: "翻局助攻", ja: "サージカルアシスト" }, aliases: [] },
+    { id: "defensive_stalwart", label: { en: "Defensive Stalwart", zh: "防守磐石", ja: "ディフェンシブストールウォート" }, aliases: ["ディフェンシブスタルワート"] },
+    { id: "attacking_surge", label: { en: "Attacking Surge", zh: "进攻提速", ja: "アタッキングサージ" }, aliases: [] },
+    { id: "tap_trick", label: { en: "Tap Trick", zh: "后脚磕球变向", ja: "タップトリック" }, aliases: [] }
+  ]
+};

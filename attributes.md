@@ -4,38 +4,40 @@
 
 ## 标准属性（26 项）
 
-| ID | 标准中文名 | 英文名 | 常见中文别名/备注 |
+运行时主字典为 [`data/catalog.js`](data/catalog.js)，以下名称包含英语、简体中文和 eFootball 日语名称。
+
+| ID | 英文名 | 中文名 | eFootball 日语名 |
 |---|---|---|---|
-| attacking_awareness | 进攻意识 | Attacking Awareness | 进攻意识 |
-| finishing | 射门 | Finishing | 射门、射门能力、终结 |
-| heading | 头球 | Heading | 头球、头球能力 |
-| kicking_power | 脚下力量 | Kicking Power | 脚下力量、射门力量、踢球力量 |
-| curl | 弧度 | Curl | 弧度、弧线、旋转 |
-| set_piece_taking | 定位球 | Set Piece Taking | 定位球、定位球能力 |
-| ball_control | 控球 | Ball Control | 控球、停球 |
-| dribbling | 盘球 | Dribbling | 盘球、盘带、带球 |
-| tight_possession | 紧密控球 | Tight Possession | 紧密控球、小范围控球 |
-| balance | 平衡 | Balance | 平衡、身体平衡 |
-| low_pass | 地面传球 | Low Pass | 地面传球、低传、短传 |
-| lofted_pass | 空中传球 | Lofted Pass | 空中传球、高空传球、长传 |
-| speed | 速度 | Speed | 速度、冲刺速度 |
-| acceleration | 加速 | Acceleration | 加速、加速度 |
-| jumping | 弹跳 | Jumping | 弹跳、跳跃、跳起 |
-| physical_contact | 身体接触 | Physical Contact | 身体接触、身体对抗、身体接触能力 |
-| stamina | 体力 | Stamina | 体力、耐力 |
-| defensive_awareness | 防守意识 | Defensive Awareness | 防守意识、防守反应 |
-| tackling | 抢断 | Tackling | 抢断、铲球 |
-| defensive_engagement | 防守参与度 | Defensive Engagement | 防守参与度、防守积极性（与 Aggression 区分） |
-| aggression | 积极性 | Aggression | 积极性、侵略性、逼抢积极性 |
-| gk_awareness | 门将意识 | GK Awareness | 门将意识、守门员意识 |
-| gk_catching | 接球 | GK Catching | 接球、门将接球 |
-| gk_parrying | 扑救 | GK Parrying | 扑救、击球、门将扑救 |
-| gk_reflexes | 反应 | GK Reflexes | 反应、门将反应 |
-| gk_reach | 覆盖范围 | GK Reach | 覆盖范围、臂展、门将范围 |
+| attacking_awareness | Attacking Awareness | 进攻意识 | オフェンスセンス |
+| finishing | Finishing | 射门 | 決定力 |
+| heading | Heading | 头球 | ヘディング |
+| kicking_power | Kicking Power | 脚下力量 | キック力 |
+| curl | Curl | 弧度 | カーブ |
+| set_piece_taking | Set Piece Taking | 定位球 | プレースキック |
+| ball_control | Ball Control | 控球 | ボールコントロール |
+| dribbling | Dribbling | 盘球 | ドリブル |
+| tight_possession | Tight Possession | 紧密控球 | ボールキープ |
+| balance | Balance | 平衡 | ボディコントロール |
+| low_pass | Low Pass | 地面传球 | グラウンダーパス |
+| lofted_pass | Lofted Pass | 空中传球 | フライパス |
+| speed | Speed | 速度 | スピード |
+| acceleration | Acceleration | 加速 | 瞬発力 |
+| jumping | Jumping | 弹跳 | ジャンプ |
+| physical_contact | Physical Contact | 身体接触 | フィジカルコンタクト |
+| stamina | Stamina | 体力 | スタミナ |
+| defensive_awareness | Defensive Awareness | 防守意识 | ディフェンスセンス |
+| tackling | Tackling | 抢断 | ボール奪取 |
+| defensive_engagement | Defensive Engagement | 防守参与度 | 守備意識 |
+| aggression | Aggression | 积极性 | アグレッシブネス |
+| gk_awareness | GK Awareness | 门将意识 | GKセンス |
+| gk_catching | GK Catching | 接球 | キャッチング |
+| gk_parrying | GK Parrying | 扑救 | クリアリング |
+| gk_reflexes | GK Reflexes | 反应 | コラプシング |
+| gk_reach | GK Reach | 覆盖范围 | ディフレクティング |
 
 ## 归一化规则
 
-- 中文称呼存在翻译差异时，以 `ID` 和英文名为准；别名映射到同一属性，不重复计分。
+- 中文、日文称呼存在翻译差异时，以 `ID` 和英文标准名为准；别名映射到同一属性，不重复计分。
 - 例如“盘球/盘带/带球”统一为 `dribbling`；“跳起/弹跳/跳跃”统一为 `jumping`。
 - 这 26 项是基础数值属性。球员技能、球员风格、卡片类型、状态与弱脚等信息另行建模，不混入属性字典。
 - 门将 5 项属性仍列入完整字典；给非门将卡评分时应跳过这些无效项。
@@ -44,12 +46,12 @@
 
 以下信息也纳入球员卡评分输入；具体位置权重之后讨论：
 
-| ID | 暂定中文名 | 英文/数据字段参考 | 备注 |
-|---|---|---|---|
-| weak_foot_accuracy | 非惯用脚精度 | Weak Foot Accuracy | 与非惯用脚使用频率（Weak Foot Usage）区分；当前只确认精度纳入评分 |
-| leg_reach_diameter | 伸腿覆盖直径 | Leg Reach Diameter | 与球员身高分开记录；影锋当前权重表尚未给它计分 |
-| height | 身高 | Height | 通常以厘米记录 |
-| st_skill_count | ST 技能数量 | ST Skill Count | 按 [st_skills.md](st_skills.md) 中匹配到的不同技能 ID 计数 |
+| ID | 中文名 | English | 日文显示名 | 备注 |
+|---|---|---|---|---|
+| weak_foot_accuracy | 非惯用脚精度 | Weak Foot Accuracy | 逆足精度 | 与非惯用脚使用频率（Weak Foot Usage）区分；当前只确认精度纳入评分 |
+| leg_reach_diameter | 伸腿覆盖直径 | Leg Reach Diameter | 脚部カバー直径 | 与球员身高分开记录；影锋当前权重表尚未给它计分 |
+| height | 身高 | Height | 身長 | 通常以厘米记录 |
+| st_skill_count | ST 技能数量 | ST Skill Count | Show Timeスキル数 | 按 [st_skills.md](st_skills.md) 中匹配到的不同技能 ID 计数 |
 
 这些维度不属于基础属性 26 项，需与属性权重分开配置。
 

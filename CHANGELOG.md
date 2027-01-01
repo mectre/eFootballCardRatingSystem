@@ -6,21 +6,25 @@ This project follows Semantic Versioning. Since the app is still in beta, releas
 
 ## [Unreleased / 未发布]
 
-Changes that have not been included in a release will be listed here.
+No unreleased changes yet.
 
-尚未纳入正式版本的改动会记录在这里。
+目前没有尚未发布的改动。
+
+## [0.2.0] - 2027-01-01
+
+### Added / 新增
+
+- Added Japanese UI and Japanese player-details OCR support, with the interface defaulting to the browser language.
+- 新增日语界面和日文球员详情截图 OCR 支持，并根据浏览器语言设置默认界面语言。
+- Added one shared global catalog for all 26 attributes, ST skills, OCR aliases, and breakpoint values. Position configs now select global attribute IDs and define position-specific weights.
+- 将 26 项属性、ST 技能、OCR 别名和收益拐点集中到全局目录；各位置配置通过属性 ID 引用，并单独定义位置权重。
 
 ### Fixed / 修复
 
-- Added Snap Strike / 瞬发射门 to the Show Time skill index and narrowed OCR typo matching to individual skill labels to reduce false detections.
-- 将 Snap Strike / 瞬发射门加入 ST 技能索引，并将 OCR 容错匹配限制在单条技能文本内，减少误识别。
-- Fixed Chinese screenshot height extraction to read the card height beside age and ignore the lower body-model leg-length-based-height field.
-- 修复中文截图身高识别：从年龄旁读取卡面身高，忽略下方球员模型中的腿长等效身高。
-
-### Changed / 修改
-
-- Moved Shadow Striker scoring weights, breakpoints, extra-point formulas, attribute labels, and ST skill aliases into a separate validated config file.
-- 将影锋档位权重、收益拐点、额外加分公式、属性名称和 ST 技能别名移入独立配置文件，并添加配置校验。
+- Made Snap Strike / 瞬发射门 part of the shared ST skill catalog so it is available across positions, and added the observed “无定型射门” spelling as an OCR alias for Phenomenal Finishing / 无定形射门.
+- 将 Snap Strike / 瞬发射门放入全局 ST 技能目录，供所有位置共用；并将“无定型射门”作为 Phenomenal Finishing / 无定形射门的 OCR 别名。
+- Corrected the Japanese display name for Defensive Stalwart and kept the former spelling as an OCR alias.
+- 更正 Defensive Stalwart 的日文显示名，并保留旧写法作为 OCR 别名。
 
 ## [0.1.0] - 2027-01-01
 

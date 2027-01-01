@@ -2,9 +2,9 @@
 
 ## Where to edit / 配置文件位置
 
-The Shadow Striker calculator reads its scoring rules from [`positions/ss/config.js`](positions/ss/config.js). This file is a plain JavaScript data object, so it works on GitHub Pages and when the HTML is opened locally. No build step or server-side code is needed.
+The shared attribute names, aliases, ST skills, and breakpoints live in [`data/catalog.js`](data/catalog.js). Position-specific tiers, weights, and bonus formulas live in that position's `config.js`; the current example is [`positions/ss/config.js`](positions/ss/config.js). Both are plain JavaScript data objects that work on GitHub Pages without a build step.
 
-影锋评分器从 [`positions/ss/config.js`](positions/ss/config.js) 读取评分规则。该文件只包含配置数据，可用于 GitHub Pages，也支持本地直接打开 HTML；不需要构建流程或后端代码。
+全局属性名称、别名、ST 技能和收益拐点放在 [`data/catalog.js`](data/catalog.js)。各位置的档位、权重和额外加分公式放在该位置自己的 `config.js`；目前的影锋示例是 [`positions/ss/config.js`](positions/ss/config.js)。这些文件只包含 JavaScript 配置数据，GitHub Pages 无需构建即可使用。
 
 ## Tier weights / 档位权重
 
@@ -18,16 +18,16 @@ An attribute may override the default with `weightPercent`. This number is the p
 
 ## Breakpoints / 收益拐点
 
-Set `breakpoint` to a number such as `90`, or to `null` for a linear attribute with no breakpoint. At or below the breakpoint, the configured attribute weight applies. Above it, the next tier's average weight applies. The last tier contributes zero above its breakpoint by default.
+Set each global attribute's `breakpoint` in `data/catalog.js` to a number such as `90`, or to `null` for a linear attribute with no breakpoint. At or below the breakpoint, the position's configured attribute weight applies. Above it, the next tier's average weight applies. The last tier contributes zero above its breakpoint by default.
 
 `breakpoint` 可设为数字（例如 `90`），或设为 `null` 表示该属性没有拐点、按线性权重计分。拐点及以下按当前属性权重；超过拐点的部分按下一档的平均权重。最后一档超过拐点的部分默认计 0 分。
 
-Set `aboveBreakpointWeightPercent` on an attribute to override its above-breakpoint weight. This lets a card stat use a different slope without changing the whole tier.
+Set `aboveBreakpointWeightPercent` on a position's attribute setting to override its above-breakpoint weight. This lets a card stat use a different slope without changing the whole tier.
 
 单项属性也可以设置 `aboveBreakpointWeightPercent`，单独指定超过拐点后的权重，不影响整档其他属性。
 
 ```js
-{ id: "dribbling", tier: 1, breakpoint: 90, weightPercent: 11, aboveBreakpointWeightPercent: 6 }
+{ id: "dribbling", tier: 1, weightPercent: 11, aboveBreakpointWeightPercent: 6 }
 ```
 
 In this example, Dribbling earns 0.11 points per stat point through 90, then 0.06 for each point above 90.
@@ -48,9 +48,9 @@ In this example, Dribbling earns 0.11 points per stat point through 90, then 0.0
 
 ## Names and OCR aliases / 名称与 OCR 别名
 
-Each attribute and ST skill has English and Chinese labels. Add translation variants to its `aliases` array so pasted OCR text can still match it. Keep each `id` unique; the calculator uses IDs to connect fields to scoring rules.
+Each global attribute and ST skill has English, Chinese, and Japanese labels. Add spelling and translation variants to its `aliases` array so OCR can match them. Keep each `id` unique; position configs refer to global attributes by ID, and every position uses the same global skill index and breakpoints.
 
-每项属性和 ST 技能都有英文、中文名称。可把 OCR 可能识别出的译名变体加到 `aliases` 数组。每个 `id` 必须唯一，评分器通过 ID 将输入框和配置规则关联。
+每项全局属性和 ST 技能都有英文、中文、日文名称。可把 OCR 可能识别出的拼写或译名变体加入 `aliases` 数组。每个 `id` 必须唯一；位置配置按 ID 引用全局属性，所有位置共用同一份 ST 技能索引和收益拐点。
 
 The page checks for duplicate IDs, missing tier assignments, invalid breakpoints, and invalid weight values on startup. After editing the config, reload the page to apply changes.
 

@@ -59,20 +59,30 @@
       <a class="position" href="positions/cb/index.html"><div class="topline"><span class="name" data-en="Center Back" data-zh="中后卫">Center Back</span><span class="code">CB</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
       <a class="position" href="positions/gk/index.html"><div class="topline"><span class="name" data-en="Goalkeeper" data-zh="守门员">Goalkeeper</span><span class="code">GK</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
     </section>
-    <footer><span data-en="Static site · Scores run in your browser" data-zh="静态网页 · 评分在浏览器本地计算">Static site · Scores run in your browser</span> · <span>v0.1.0</span> · <a href="CHANGELOG.md" data-en="Changelog" data-zh="更新日志">Changelog</a></footer>
+    <footer><span data-en="Static site · Scores run in your browser" data-zh="静态网页 · 评分在浏览器本地计算">Static site · Scores run in your browser</span> · <span>v0.2.0</span> · <a href="CHANGELOG.md" data-en="Changelog" data-zh="更新日志">Changelog</a></footer>
   </main>
   <script>
     (() => {
-      let lang = (navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en";
+      const japaneseUi = {
+        "eFootball Card Rating": "eFootball 選手カード評価", "Choose a Position": "ポジションを選択",
+        "Rate each player card for the role you want to use it in. Shadow Striker scoring is ready; the other position rules will be added as we define their weights.": "使用予定のポジションごとに選手カードを評価できます。セカンドトップの評価機能を利用できます。ほかのポジションは重みを決めてから追加します。",
+        "Positions": "ポジション", "11 roles": "11ポジション", "Center Forward": "センターフォワード", "Shadow Striker": "セカンドトップ",
+        "Cut-in Winger": "カットイン型ウイング", "Crossing Winger": "クロス型ウイング", "Attacking Midfielder": "オフェンシブミッドフィルダー", "Central Midfielder": "セントラルミッドフィルダー",
+        "Defensive Midfielder": "ディフェンシブミッドフィルダー", "Offensive Full-back": "攻撃的サイドバック", "Defensive Full-back": "守備的サイドバック", "Center Back": "センターバック", "Goalkeeper": "ゴールキーパー",
+        "Scoring setup pending": "評価設定を準備中", "Scoring page available →": "評価ページを利用できます →", "Static site · Scores run in your browser": "静的サイト · スコアはブラウザー内で計算", "Changelog": "更新履歴"
+      };
+      const browserLanguage = (navigator.language || "en").toLowerCase();
+      let lang = browserLanguage.startsWith("ja") ? "ja" : browserLanguage.startsWith("zh") ? "zh" : "en";
       function applyLanguage() {
-        document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
-        document.querySelectorAll("[data-en][data-zh]").forEach(el => { el.textContent = lang === "zh" ? el.dataset.zh : el.dataset.en; });
-        document.title = lang === "zh" ? "实况球员卡评分 · 选择位置" : "eFootball Card Rating · Choose a Position";
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+        document.querySelectorAll("[data-en][data-zh]").forEach(el => { el.textContent = lang === "ja" ? (japaneseUi[el.dataset.en] || el.dataset.en) : lang === "zh" ? el.dataset.zh : el.dataset.en; });
+        document.querySelector(".grid").setAttribute("aria-label", lang === "ja" ? "ポジション一覧" : lang === "zh" ? "球员位置" : "Player positions");
+        document.title = lang === "ja" ? "eFootball 選手カード評価 · ポジション選択" : lang === "zh" ? "实况球员卡评分 · 选择位置" : "eFootball Card Rating · Choose a Position";
         const button = document.getElementById("language-toggle");
-        button.textContent = lang === "en" ? "中文" : "English";
-        button.setAttribute("aria-label", lang === "en" ? "Switch to Chinese" : "切换到英文");
+        button.textContent = lang === "en" ? "中文" : lang === "zh" ? "日本語" : "English";
+        button.setAttribute("aria-label", lang === "en" ? "Switch to Chinese" : lang === "zh" ? "日本語に切り替え" : "Switch to English");
       }
-      document.getElementById("language-toggle").addEventListener("click", () => { lang = lang === "en" ? "zh" : "en"; applyLanguage(); });
+      document.getElementById("language-toggle").addEventListener("click", () => { lang = lang === "en" ? "zh" : lang === "zh" ? "ja" : "en"; applyLanguage(); });
       applyLanguage();
     })();
   </script>

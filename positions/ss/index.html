@@ -124,7 +124,7 @@
           <img id="preview" class="preview" alt="Player card screenshot for OCR">
           <div class="toolbar">
             <label class="hint" for="ocr-layout" data-en="Screenshot type" data-zh="截图类型">Screenshot type</label>
-            <select id="ocr-layout" class="button small" aria-label="Screenshot type"><option value="auto" data-en="Auto detect" data-zh="自动判断">Auto detect</option><option value="zh-report" data-en="Chinese · wide report" data-zh="中文 · 横版报告">Chinese · wide report</option><option value="en-details" data-en="English · player details" data-zh="英文 · 球员详情">English · player details</option><option value="full" data-en="Whole image" data-zh="整图识别">Whole image</option></select>
+            <select id="ocr-layout" class="button small" aria-label="Screenshot type"><option value="auto" data-en="Auto detect" data-zh="自动判断">Auto detect</option><option value="zh-report" data-en="Chinese · wide report" data-zh="中文 · 横版报告">Chinese · wide report</option><option value="en-details" data-en="English · player details" data-zh="英文 · 球员详情">English · player details</option><option value="ja-details" data-en="Japanese · player details" data-zh="日文 · 球员详情">Japanese · player details</option><option value="full" data-en="Whole image" data-zh="整图识别">Whole image</option></select>
             <button class="button primary" id="run-ocr" type="button" disabled data-en="Recognize & fill" data-zh="识别并填入">Recognize & fill</button>
             <span class="status" id="ocr-status" role="status" aria-live="polite"></span>
           </div>
@@ -166,30 +166,70 @@
         <div class="formula"><strong data-en="Scoring Rule" data-zh="计分规则">Scoring Rule</strong><br><span data-en="Each attribute uses its configured breakpoint. Values at or below it use that attribute's weight; values above it use the next tier's weight. The last tier defaults to 0 above its breakpoint." data-zh="每项属性使用配置文件中的收益拐点。拐点及以下按该属性权重计分；超过拐点的部分按下一档权重计分。最后一档默认在拐点以上计 0 分。">Each attribute uses its configured breakpoint. Values at or below it use that attribute's weight; values above it use the next tier's weight. The last tier defaults to 0 above its breakpoint.</span></div>
       </aside>
     </div>
-    <div class="footer"><span data-en="Static page · OCR and scoring run locally in your browser · Position: SS" data-zh="静态页面 · OCR 和评分在浏览器本地处理 · 当前评分位置：影锋">Static page · OCR and scoring run locally in your browser · Position: SS</span> · <span>v0.1.0</span> · <a href="../../CHANGELOG.md" data-en="Changelog" data-zh="更新日志">Changelog</a></div>
+    <div class="footer"><span data-en="Static page · OCR and scoring run locally in your browser · Position: SS" data-zh="静态页面 · OCR 和评分在浏览器本地处理 · 当前评分位置：影锋">Static page · OCR and scoring run locally in your browser · Position: SS</span> · <span>v0.2.0</span> · <a href="../../CHANGELOG.md" data-en="Changelog" data-zh="更新日志">Changelog</a></div>
   </main>
 
+  <script src="../../data/catalog.js"></script>
   <script src="config.js"></script>
   <script>
     (() => {
       "use strict";
       const config = window.EFOOTBALL_CARD_RATING_CONFIG;
-      const configurationLanguageIsChinese = (navigator.language || "en").toLowerCase().startsWith("zh");
-      function configFailure(en, zh) {
-        const message = configurationLanguageIsChinese ? zh : en;
+      const catalog = window.EFOOTBALL_CARD_RATING_CATALOG;
+      const browserLanguage = (navigator.language || "en").toLowerCase();
+      let currentLang = browserLanguage.startsWith("ja") ? "ja" : browserLanguage.startsWith("zh") ? "zh" : "en";
+      const japaneseUi = {
+        "eFootball Card Rating": "eFootball 選手カード評価", "Player Card Rating": "選手カード評価ツール",
+        "Enter a Shadow Striker card and calculate its score using the current weights and breakpoints. OCR runs in your browser and can be reviewed before scoring.": "セカンドトップの選手カードを入力し、現在の重みと閾値で評価します。OCRはブラウザー内で実行され、採点前に確認・修正できます。",
+        "All positions": "全ポジション", "Shadow Striker · SS": "セカンドトップ · SS", "Screenshot OCR": "スクリーンショットOCR",
+        "Load on demand": "必要時に読み込み", "Choose a card image": "選手カード画像を選択", "Choose a screenshot layout. PaddleOCR loads its model on first use; your image is processed in this browser.": "スクリーンショット形式を選択してください。初回はPaddleOCRモデルを読み込みます。画像はこのブラウザー内で処理されます。",
+        "Choose image": "画像を選択", "Screenshot type": "スクリーンショット形式", "Auto detect": "自動判定", "Chinese · wide report": "中国語 · 横長レポート", "English · player details": "英語 · 選手詳細", "Japanese · player details": "日本語 · 選手詳細", "Whole image": "画像全体", "Recognize & fill": "OCRして入力",
+        "Extract fields": "テキストから抽出", "Review or edit OCR": "認識結果を確認・編集", "Card Details": "カード情報", "Player / Card name": "選手名 / カード名", "Height (cm)": "身長 (cm)", "Weak Foot Accuracy": "逆足精度", "Level 1–4": "レベル 1–4", "Select": "選択してください", "1 · Low": "1 · 低い", "2 · Medium": "2 · 普通", "3 · High": "3 · 高い", "4 · Very High": "4 · 最高",
+        "Leg Reach Diameter": "脚部カバー直径", "cm · Not scored yet": "cm · 採点対象外", "ST Skill Count": "Show Timeスキル数", "Auto-counted": "自動集計", "Base Attributes": "基本能力値", "Card values 0–120": "能力値 0–120", "ST Skills": "Show Timeスキル", "+1 point each": "1個につき+1点", "Shadow Striker Score": "セカンドトップ評価", "Total Score": "合計点",
+        "Base attributes use weighted scoring. ST skills, weak-foot accuracy, and height add points directly. No 100-point cap.": "基本能力値は重み付けして計算します。Show Timeスキル、逆足精度、身長の点数を加算し、合計点に上限はありません。",
+        "Calculate Score": "スコアを計算", "Clear": "クリア", "Scoring Rule": "採点ルール", "Each attribute uses its configured breakpoint. Values at or below it use that attribute's weight; values above it use the next tier's weight. The last tier defaults to 0 above its breakpoint.": "各能力値には設定済みの閾値を使います。閾値以下はその能力値の重み、超過分は次の段階の重みで計算します。最後の段階は、閾値を超えた分を既定で0点とします。",
+        "Static page · OCR and scoring run locally in your browser · Position: SS": "静的ページ · OCRと採点はブラウザー内で処理 · ポジション：SS", "Changelog": "更新履歴", "Tier weight": "段階の重み",
+        "Complete all base attributes and required extras": "基本能力値と必須項目をすべて入力してください", "Please complete": "入力してください", "Incomplete": "未入力項目があります", "Waiting for input": "入力待ち", "Scored": "採点済み", "Scores appear after all fields are complete": "必要な項目をすべて入力するとスコアが表示されます", "Image selected": "画像を選択しました", "Image ready. OCR loads when started.": "画像を読み込みました。実行するとOCRを開始します。", "Choose an image to start OCR.": "画像を選択してOCRを開始してください。", "No reliable fields found. Try a larger image, paste OCR text, or enter values manually.": "読み取れる項目が見つかりません。より大きく鮮明な画像を使うか、OCRテキストを貼り付けるか、手動で入力してください。", "OCR text · paste text manually": "OCRテキスト · 認識文を手動で貼り付ける", "OCR text appears here. You can also paste card text and choose Extract fields.": "認識結果がここに表示されます。カードのテキストを貼り付けて「テキストから抽出」もできます。", "Player card screenshot for OCR": "OCR用の選手カード画像", "e.g. Pelé · Epic": "例：Pelé · Epic", "e.g. 180": "例：180", "e.g. 167": "例：167", "Switch language": "言語を切り替え", "Switch to Chinese": "中国語に切り替え"
+      };
+      Object.assign(japaneseUi, {
+        "Tier 1": "第1段階", "Tier 2": "第2段階", "Tier 3": "第3段階", "Tier 4": "第4段階",
+        "Shadow Striker": "セカンドトップ", "Attacking Awareness": "オフェンスセンス", "Ball Control": "ボールコントロール", "Dribbling": "ドリブル", "Tight Possession": "ボールキープ", "Low Pass": "グラウンダーパス", "Lofted Pass": "フライパス", "Finishing": "決定力", "Heading": "ヘディング", "Set Piece Taking": "プレースキック", "Curl": "カーブ", "Defensive Awareness": "ディフェンスセンス", "Tackling": "ボール奪取", "Aggression": "アグレッシブネス", "Defensive Engagement": "守備意識", "GK Awareness": "GKセンス", "GK Catching": "キャッチング", "GK Parrying": "クリアリング", "GK Reflexes": "コラプシング", "GK Reach": "ディフレクティング", "Speed": "スピード", "Acceleration": "瞬発力", "Kicking Power": "キック力", "Jumping": "ジャンプ", "Physical Contact": "フィジカルコンタクト", "Balance": "ボディコントロール", "Stamina": "スタミナ",
+        "Phenomenal Finishing": "フェノミナルフィニッシュ", "Snap Strike": "スナップストライク", "Phenomenal Pass": "フェノミナルパス", "Visionary Pass": "ビジョナリーパス", "Game-Changing Pass": "ゲームチェンジパス", "Edged Crossing": "エッジクロス", "Blitz Curler": "ブリッツカーブ", "Low Screamer": "ロースクリーマー", "Momentum Dribbling": "モメンタムドリブル", "Magnetic Feet": "マグネットフィート", "Acceleration Burst": "アクセルバースト", "Bullet Header": "バレットヘッド", "Aerial Fort": "エアリアルフォート", "Fortress": "フォートレス", "Long-Reach Tackle": "ロングリーチタックル", "Shadow Hunt": "シャドウハント", "Power Tackle": "パワータックル", "Attack Trigger": "アタックトリガー", "Willpower": "ウィルパワー", "GK Directing Defence": "GKディレクティングディフェンス", "GK Spirit Roar": "GKスピリットロア", "Surgical Assist": "サージカルアシスト", "Defensive Stalwart": "ディフェンシブストールウォート", "Attacking Surge": "アタッキングサージ", "Tap Trick": "タップトリック",
+        "Chinese report": "中国語レポート", "English details": "英語の選手詳細", "Japanese details": "日本語の選手詳細", "Card height": "カード記載の身長", "Stat value boxes": "能力値欄（強化値を除外）", "Player details": "選手情報", "Attacking stats": "攻撃能力", "Defensive stats": "守備能力", "Physical stats": "フィジカル能力", "Weak foot": "逆足", "Weak foot and height": "逆足と身長", "Leg reach": "脚部カバー直径", "Skills": "スキル"
+      });
+      Object.assign(japaneseUi, {
+        "PaddleOCR needs an HTTP(S) page. Run start-local-server.bat, then open http://127.0.0.1:8000/.": "PaddleOCRを使うにはHTTP(S)ページが必要です。start-local-server.batを実行し、http://127.0.0.1:8000/ を開いてください。",
+        "PaddleOCR: reading card height…": "PaddleOCR：カード記載の身長を読み取り中…", "PaddleOCR: reading stat value boxes…": "PaddleOCR：能力値欄を読み取り中…",
+        "Checking screenshot layout…": "スクリーンショット形式を判定中…", "Loading PaddleOCR model and browser runtime. First use may take a while…": "PaddleOCRモデルとブラウザー実行環境を読み込み中です。初回は時間がかかる場合があります…", "unknown error": "不明なエラー", "Height": "身長", "pts": "点", "Player positions": "ポジション一覧", "Base Attribute Subtotal": "基本能力値の小計", "Total": "合計"
+      });
+      function configFailure(en, zh, ja = japaneseUi[en] || en) {
+        const message = currentLang === "ja" ? ja : currentLang === "zh" ? zh : en;
         const box = document.getElementById("missing-list");
         if (box) { box.hidden = false; box.textContent = message; }
         throw new Error(en);
       }
-      if (!config || config.schemaVersion !== 1 || !config.position?.id || !config.position?.label?.en || !config.position?.label?.zh ||
-          !Array.isArray(config.scoring?.tiers) || !config.scoring.tiers.length || !Array.isArray(config.scoring?.attributes) || !config.scoring.attributes.length || !Array.isArray(config.skills) ||
+      if (!catalog || catalog.schemaVersion !== 1 || !Array.isArray(catalog.attributes) || !Array.isArray(catalog.skills) ||
+          !config || config.schemaVersion !== 2 || !config.position?.id || !config.position?.label?.en || !config.position?.label?.zh || !config.position?.label?.ja ||
+          !Array.isArray(config.scoring?.tiers) || !config.scoring.tiers.length || !Array.isArray(config.scoring?.attributes) || !config.scoring.attributes.length ||
           !config.inputRanges?.heightCm || !config.inputRanges?.legReachCm || !config.recognitionRanges?.heightCm || !config.recognitionRanges?.legReachCm || !config.statValueRange) {
-        configFailure("Rating config missing or unsupported. Check positions/ss/config.js.", "评分配置缺失或版本不支持，请检查 positions/ss/config.js。");
+        configFailure("Rating config or shared catalog is missing or unsupported.", "评分配置或全局字典缺失或版本不支持。请检查 data/catalog.js 和 positions/ss/config.js。");
       }
-      const { tiers, attributes, bonuses } = config.scoring;
-      const skillList = config.skills;
+      const { tiers, bonuses } = config.scoring;
+      const attributes = config.scoring.attributes.map(setting => {
+        const globalAttribute = catalog.attributes.find(attribute => attribute.id === setting.id);
+        return globalAttribute ? { ...globalAttribute, ...setting, breakpoint: globalAttribute.breakpoint } : { ...setting };
+      });
+      const skillList = catalog.skills;
       const statMin = config.statValueRange.min;
       const statMax = config.statValueRange.max;
+      const globalAttributeIds = new Set();
+      for (const attribute of catalog.attributes) {
+        if (!attribute.id || globalAttributeIds.has(attribute.id) || !attribute.label?.en || !attribute.label?.zh || !attribute.label?.ja || !Array.isArray(attribute.aliases) ||
+            (attribute.breakpoint !== null && (!Number.isFinite(attribute.breakpoint) || attribute.breakpoint < statMin || attribute.breakpoint > statMax))) {
+          configFailure(`Invalid global attribute catalog entry: ${attribute.id || "unknown"}.`, `全局属性字典中的配置无效：${attribute.id || "未知"}。`);
+        }
+        globalAttributeIds.add(attribute.id);
+      }
       if (!Number.isFinite(statMin) || !Number.isFinite(statMax) || statMin >= statMax ||
           !Number.isFinite(bonuses?.stSkillPointsEach) || bonuses.stSkillPointsEach < 0 || !Number.isFinite(bonuses?.weakFootPointsPerLevel) || bonuses.weakFootPointsPerLevel < 0 ||
           !Number.isFinite(bonuses?.height?.baseCm) || !Number.isFinite(bonuses?.height?.centimetersPerPoint) || bonuses.height.centimetersPerPoint <= 0 ||
@@ -202,14 +242,33 @@
         }
       }
       const $ = (id) => document.getElementById(id);
-      let currentLang = (navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en";
-      const tr = (en, zh) => currentLang === "zh" ? zh : en;
+      function japaneseLabel(en) {
+        if (japaneseUi[en]) return japaneseUi[en];
+        const attribute = catalog.attributes.find(item => item.label.en === en);
+        if (attribute) return attribute.label.ja;
+        const skill = catalog.skills.find(item => item.label.en === en);
+        if (skill) return skill.label.ja;
+        const countStatus = en.match(/^Filled (\d+) numeric fields and found (\d+) ST skills\. Review all values\.$/);
+        if (countStatus) return `数値項目を${countStatus[1]}件入力し、Show Timeスキルを${countStatus[2]}個検出しました。すべて確認してください。`;
+        const statStatus = en.match(/^PaddleOCR \((.+)\) read (\d+)\/16 target stat values\.$/);
+        if (statStatus) return `PaddleOCR（${statStatus[1]}）で対象能力値を16項目中${statStatus[2]}項目読み取りました。`;
+        const regionStatus = en.match(/^PaddleOCR: reading region (\d+)\/(\d+)…$/);
+        if (regionStatus) return `PaddleOCR：領域${regionStatus[1]} / ${regionStatus[2]}を認識中…`;
+        if (en.startsWith("PaddleOCR failed: ")) return `PaddleOCRに失敗しました：${en.slice("PaddleOCR failed: ".length)}`;
+        if (en.startsWith("Card values ")) return `能力値 ${en.slice("Card values ".length)}`;
+        if (en.startsWith("ST Skills (")) return en.replace("ST Skills", "Show Timeスキル");
+        if (en.startsWith("Weak Foot Accuracy (")) return en.replace("Weak Foot Accuracy", "逆足精度");
+        if (en.startsWith("Height (")) return en.replace("Height", "身長");
+        const tier = config.scoring.tiers.find(item => item.label.en === en);
+        return tier?.label.ja || (config.position.label.en === en ? config.position.label.ja : en);
+      }
+      const tr = (en, zh, ja = japaneseLabel(en)) => currentLang === "ja" ? ja : currentLang === "zh" ? zh : en;
       const fieldRoot = $("attribute-fields");
 
       const tierIds = new Set();
       const tierCounts = new Map();
       for (const tier of tiers) {
-        if (tier.id === undefined || tierIds.has(tier.id) || !tier.label?.en || !tier.label?.zh || !Number.isFinite(tier.weightPercent) || tier.weightPercent < 0) {
+        if (tier.id === undefined || tierIds.has(tier.id) || !tier.label?.en || !tier.label?.zh || !tier.label?.ja || !Number.isFinite(tier.weightPercent) || tier.weightPercent < 0) {
           configFailure("Invalid or duplicate tier in positions/ss/config.js.", "positions/ss/config.js 中的档位 ID 重复或配置不完整。");
         }
         tierIds.add(tier.id);
@@ -217,18 +276,14 @@
       }
       const attributeIds = new Set();
       for (const attribute of attributes) {
-        if (!attribute.id || attributeIds.has(attribute.id) || !tierIds.has(attribute.tier) || !attribute.label?.en || !attribute.label?.zh) {
+        if (!attribute.id || attributeIds.has(attribute.id) || !globalAttributeIds.has(attribute.id) || !tierIds.has(attribute.tier) || !attribute.label?.en || !attribute.label?.zh || !attribute.label?.ja) {
           configFailure(`Invalid or duplicate attribute in positions/ss/config.js: ${attribute.id || "unknown"}.`, `positions/ss/config.js 中的属性 ID 重复或配置不完整：${attribute.id || "未知"}。`);
-        }
-        if (attribute.breakpoint !== null && (!Number.isFinite(attribute.breakpoint) || attribute.breakpoint < statMin || attribute.breakpoint > statMax)) {
-          configFailure(`Invalid breakpoint for ${attribute.id} in positions/ss/config.js.`, `positions/ss/config.js 中 ${attribute.id} 的收益拐点无效。`);
         }
         for (const key of ["weightPercent", "aboveBreakpointWeightPercent"]) {
           if (attribute[key] != null && (!Number.isFinite(attribute[key]) || attribute[key] < 0)) {
             configFailure(`Invalid ${key} for ${attribute.id} in positions/ss/config.js.`, `positions/ss/config.js 中 ${attribute.id} 的 ${key} 无效。`);
           }
         }
-        if (!Array.isArray(attribute.aliases)) configFailure(`Aliases must be an array for ${attribute.id}.`, `${attribute.id} 的别名必须使用数组格式。`);
         attributeIds.add(attribute.id);
       }
       for (const tier of tiers) {
@@ -236,8 +291,8 @@
       }
       const skillIds = new Set();
       for (const skill of skillList) {
-        if (!skill.id || skillIds.has(skill.id) || !skill.label?.en || !skill.label?.zh || !Array.isArray(skill.aliases)) {
-          configFailure(`Invalid or duplicate ST skill in positions/ss/config.js: ${skill.id || "unknown"}.`, `positions/ss/config.js 中的 ST 技能 ID 重复或配置不完整：${skill.id || "未知"}。`);
+        if (!skill.id || skillIds.has(skill.id) || !skill.label?.en || !skill.label?.zh || !skill.label?.ja || !Array.isArray(skill.aliases)) {
+          configFailure(`Invalid or duplicate ST skill in data/catalog.js: ${skill.id || "unknown"}.`, `data/catalog.js 中的 ST 技能 ID 重复或配置不完整：${skill.id || "未知"}。`);
         }
         skillIds.add(skill.id);
       }
@@ -381,10 +436,10 @@
         setOcrStatus("Image ready. OCR loads when started.", "图片已选好，点击后加载 OCR。");
       });
 
-      function norm(s) { return s.toLowerCase().replace(/[\s\-–—_·:：]/g, "").replace(/[|丨]/g, "1"); }
+      function norm(s) { return s.toLowerCase().replace(/[\s\-–—_·・:：]/g, "").replace(/[|丨]/g, "1"); }
       function findNumberAfterLabel(text, aliases) {
         const lines = text.split(/\n+/).map(s => s.trim()).filter(Boolean);
-        const all = [...new Set(attributes.flatMap(a => [a.label.en, a.label.zh, ...a.aliases]))].sort((a, b) => b.length - a.length);
+        const all = [...new Set(attributes.flatMap(a => [a.label.en, a.label.zh, a.label.ja, ...a.aliases]))].sort((a, b) => b.length - a.length);
         for (const line of lines) {
           const low = line.toLowerCase();
           for (const alias of aliases) {
@@ -445,39 +500,39 @@
         $("weak-foot").value = "";
         skillInputs.forEach(input => { input.checked = false; });
         for (const a of attributes) {
-          const value = findNumberAfterLabel(normalized, [a.label.en, a.label.zh, ...a.aliases]);
+          const value = findNumberAfterLabel(normalized, [a.label.en, a.label.zh, a.label.ja, ...a.aliases]);
           if (value !== null) { $("stat-" + a.id).value = value; parsed++; }
         }
         // Do not treat the body-model field "Leg Length Based Height / 腿长等效身高" as card height.
-        const heightSource = normalized.replace(/(?:腿长等效身高|Leg\s*Length\s*Based\s*Height)[^\n]*/gi, "");
+        const heightSource = normalized.replace(/(?:腿长等效身高|脚長に基づく身長|Leg\s*Length\s*Based\s*Height)[^\n]*/gi, "");
         const heightMatch = layout === "zh-report"
           ? heightSource.match(/(?:\bHeight\b|身高)[^0-9]{0,16}(\d{3})\s*(?:cm|厘米)?/i)
             || heightSource.match(/(?:\d{1,2}\s*岁|年龄[^0-9]{0,8}\d{1,2})[^0-9]{0,20}(\d{3})\s*(?:cm|厘米)/i)
-          : heightSource.match(/(?:\bHeight\b|身高)[^0-9]{0,16}(\d{3})\s*(?:cm|厘米)?/i)
+          : heightSource.match(/(?:\bHeight\b|身高|身長)[^0-9]{0,16}(\d{3})\s*(?:cm|厘米)?/i)
             || heightSource.match(/(\d{3})\s*(?:cm|厘米)/i);
         if (heightMatch && Number(heightMatch[1]) >= config.recognitionRanges.heightCm.min && Number(heightMatch[1]) <= config.recognitionRanges.heightCm.max) { $("height").value = heightMatch[1]; parsed++; }
-        const reachMatch = normalized.match(/(?:伸腿覆盖直径|Leg\s*(?:Reach\s*Diameter|Coverage\s*Radius))[^0-9]{0,20}(\d{2,3})\s*(?:cm|厘米)?/i);
+        const reachMatch = normalized.match(/(?:伸腿覆盖直径|脚部カバー直径|Leg\s*(?:Reach\s*Diameter|Coverage\s*Radius))[^0-9]{0,20}(\d{2,3})\s*(?:cm|厘米)?/i);
         if (reachMatch && Number(reachMatch[1]) >= config.recognitionRanges.legReachCm.min && Number(reachMatch[1]) <= config.recognitionRanges.legReachCm.max) $("leg-reach").value = reachMatch[1];
         const footText = normalized.toLowerCase();
-        const footLabel = /weak\s*foot\s*accuracy|非惯用脚精度|弱脚精度/i.exec(footText);
+        const footLabel = /weak\s*foot\s*accuracy|非惯用脚精度|弱脚精度|逆足精度/i.exec(footText);
         const footLine = footLabel ? footText.slice(Math.max(0, footLabel.index - 20), footLabel.index + 140) : "";
         let foot = null;
-        if (/非常高|very\s*high/.test(footLine)) foot = 4;
-        else if (/\bhigh\b|高/.test(footLine)) foot = 3;
-        else if (/\bmedium\b|中等|中/.test(footLine)) foot = 2;
+        if (/非常高|非常に高|とても高|very\s*high|最高/.test(footLine)) foot = 4;
+        else if (/\bhigh\b|高い|高/.test(footLine)) foot = 3;
+        else if (/\bmedium\b|中等|普通|中/.test(footLine)) foot = 2;
         else if (/\blow\b|低/.test(footLine)) foot = 1;
         if (!foot && footLabel) {
-          const level = footLine.match(/(?:accuracy|精度)[^\d]{0,40}([1-4])\b/i);
+          const level = footLine.match(/(?:accuracy|精度|逆足)[^\d]{0,40}([1-4])\b/i);
           if (level) foot = Number(level[1]);
         }
         if (foot) { $("weak-foot").value = String(foot); parsed++; }
         let detectedSkills = 0;
-        const skillsSection = normalized.match(/---\s*(?:skills|技能|球员技巧)\s*---([\s\S]*?)(?=\n---|$)/i);
+        const skillsSection = normalized.match(/---\s*(?:skills|技能|球员技巧|スキル|特殊スキル|STスキル)\s*---([\s\S]*?)(?=\n---|$)/i);
         const skillsText = skillsSection ? skillsSection[1] : normalized;
         const skillLines = skillsText.split("\n").map(line => norm(line)).filter(Boolean);
         for (const input of skillInputs) {
           const item = skillList.find(skill => skill.id === input.dataset.skill);
-          const aliases = [item.label.en, item.label.zh, ...item.aliases].map(norm);
+          const aliases = [item.label.en, item.label.zh, item.label.ja, ...item.aliases].map(norm);
           const exactMatch = aliases.some(alias => alias && skillLines.some(line => line.includes(alias)));
           const fuzzyMatch = !exactMatch && aliases.some(alias => alias && skillLines.some(line => skillTextHasAlias(line, alias)));
           if (exactMatch || fuzzyMatch) {
@@ -587,7 +642,7 @@
         const chosen = $("ocr-layout").value;
         if (chosen !== "auto") return chosen;
         const ratio = bitmap.width / bitmap.height;
-        return ratio > 1.45 ? "zh-report" : "en-details";
+        return ratio > 1.45 ? "zh-report" : currentLang === "ja" ? "ja-details" : "en-details";
       }
       async function getPaddleOcr(language) {
         if (paddleOcrInstances.has(language)) return paddleOcrInstances.get(language);
@@ -642,7 +697,7 @@
             const heightLine = await recognizePaddleChineseHeight(ocr, bitmap);
             if (heightLine) results.push({ label: tr("Card height", "卡面身高"), text: heightLine });
           }
-          if (layout === "zh-report" || layout === "en-details") {
+          if (layout === "zh-report" || layout === "en-details" || layout === "ja-details") {
             setOcrStatus("PaddleOCR: reading stat value boxes…", "PaddleOCR：正在单独读取属性数值框…");
             const statLines = await recognizePaddleValueColumns(ocr, bitmap, layout);
             results.push({ label: tr("Stat value boxes", "属性数值框（已忽略加点）"), text: statLines.join("\n") });
@@ -689,15 +744,15 @@
           const layout = chooseOcrLayout(bitmap);
           bitmap.close?.();
           setOcrStatus("Loading PaddleOCR model and browser runtime. First use may take a while…", "正在加载 PaddleOCR 模型和浏览器运行时，首次使用可能需要较长时间…");
-          const language = layout === "en-details" ? "en" : "ch";
+          const language = layout === "en-details" ? "en" : layout === "ja-details" ? "japan" : "ch";
           const ocr = await getPaddleOcr(language);
           const results = await recognizeImagePaddle(ocr, selectedFile, layout);
           const combined = results.map(r => `--- ${r.label} ---\n${r.text}`).join("\n\n");
           $("ocr-text").value = combined;
           parseOCR(combined, layout);
-          if (layout === "en-details" || layout === "zh-report") {
-            const statCount = attributes.filter(attribute => findNumberAfterLabel(combined, [attribute.label.en, attribute.label.zh, ...attribute.aliases]) !== null).length;
-            const layoutName = layout === "zh-report" ? tr("Chinese report", "中文报告") : tr("English details", "英文详情");
+          if (layout === "en-details" || layout === "ja-details" || layout === "zh-report") {
+            const statCount = attributes.filter(attribute => findNumberAfterLabel(combined, [attribute.label.en, attribute.label.zh, attribute.label.ja, ...attribute.aliases]) !== null).length;
+            const layoutName = layout === "zh-report" ? tr("Chinese report", "中文报告") : layout === "ja-details" ? tr("Japanese details", "日文详情") : tr("English details", "英文详情");
             setOcrStatus(`PaddleOCR (${layoutName}) read ${statCount}/16 target stat values.`, `PaddleOCR（${layoutName}）从数值框读取到 ${statCount}/16 项关键属性。`, statCount === 16 ? "status ok" : "status");
           }
         } catch (error) {
@@ -709,13 +764,14 @@
 
       function applyLanguage(lang) {
         currentLang = lang;
-        document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
         document.querySelectorAll("[data-en][data-zh]").forEach(el => {
-          el.textContent = lang === "zh" ? el.dataset.zh : el.dataset.en;
+          el.textContent = lang === "ja" ? (japaneseUi[el.dataset.en] || el.dataset.en) : lang === "zh" ? el.dataset.zh : el.dataset.en;
         });
-        document.title = tr("eFootball Player Card Rating · Shadow Striker", "实况球员卡评分 · 影锋");
-        $("language-toggle").textContent = lang === "en" ? "中文" : "English";
-        $("language-toggle").setAttribute("aria-label", tr("Switch to Chinese", "切换到英文"));
+        document.title = lang === "ja" ? "eFootball 選手カード評価 · セカンドトップ" : lang === "zh" ? "实况球员卡评分 · 影锋" : "eFootball Player Card Rating · Shadow Striker";
+        $("language-toggle").textContent = lang === "en" ? "中文" : lang === "zh" ? "日本語" : "English";
+        $("language-toggle").setAttribute("aria-label", lang === "en" ? "Switch to Chinese" : lang === "zh" ? "Switch to Japanese" : "Switch to English");
+        $("ocr-layout").setAttribute("aria-label", tr("Screenshot type", "截图类型"));
         $("preview").alt = tr("Player card screenshot for OCR", "待识别的球员卡截图");
         $("card-name").placeholder = tr("e.g. Pelé · Epic", "例如：贝利 · Epic");
         $("height").placeholder = tr("e.g. 180", "例如 180");
@@ -750,7 +806,7 @@
           $("breakdown").innerHTML = `<div class="break-row"><span>${tr("Scores appear after all fields are complete", "填写完整后显示各项得分")}</span><strong>—</strong></div>`;
         }
       }
-      $("language-toggle").addEventListener("click", () => applyLanguage(currentLang === "en" ? "zh" : "en"));
+      $("language-toggle").addEventListener("click", () => applyLanguage(currentLang === "en" ? "zh" : currentLang === "zh" ? "ja" : "en"));
       applyLanguage(currentLang);
     })();
   </script>
