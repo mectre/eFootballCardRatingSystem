@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101714">
+  <title>Central Midfielder · eFootball Card Rating</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101714;--panel:#18211d;--line:#34443a;--text:#f1f5ee;--muted:#a0aea3;--green:#a4e76e;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;color:var(--text);background:radial-gradient(900px 600px at 85% -20%,#263e2d 0%,transparent 55%),var(--bg)}.shell{width:min(760px,calc(100% - 32px));margin:0 auto;padding:34px 0}.top{display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.lang,.back{border:1px solid #526557;color:var(--text);background:#25322a;padding:9px 12px;border-radius:999px;text-decoration:none;font-weight:700;cursor:pointer}.lang:hover,.back:hover{border-color:var(--green)}.position{margin-top:38px;padding:24px;background:linear-gradient(145deg,#202c26,#17201b);border:1px solid var(--line);border-radius:18px}.code{display:inline-block;padding:6px 10px;border:1px solid #567a40;border-radius:999px;color:var(--green);font-size:12px;font-weight:800}h1{font-size:clamp(28px,5vw,40px);margin:16px 0 9px}.note{color:var(--muted);line-height:1.6}.pending{margin-top:18px;padding:14px;border-radius:12px;background:#292719;color:#f5c66a;font-size:13px;line-height:1.55}.footer{color:#819084;text-align:center;font-size:11px;margin-top:22px}
+  </style>
+</head>
+<body><main class="shell">
+  <div class="top"><span class="brand" data-en="eFootball Card Rating" data-zh="实况球员卡评分">eFootball Card Rating</span><button class="lang" id="lang" type="button" aria-label="Switch to Chinese">中文</button></div>
+  <section class="position"><span class="code">CMF</span><h1 data-en="Central Midfielder" data-zh="中前卫">Central Midfielder</h1>
+    <p class="note" data-en="This position has its own card-scoring page. Its attribute weights and scoring rules have not been set yet." data-zh="这个位置会有独立的球员卡评分页面。目前还没有设定对应的属性权重和评分规则。">This position has its own card-scoring page. Its attribute weights and scoring rules have not been set yet.</p>
+    <div class="pending" data-en="Scoring setup pending · We can add the calculator after defining this position's weights." data-zh="评分规则待定 · 确定这个位置的权重后即可加入计算器。">Scoring setup pending · We can add the calculator after defining this position's weights.</div>
+  </section>
+  <p><a class="back" href="../../index.html" data-en="← All positions" data-zh="← 全部位置">← All positions</a></p>
+  <div class="footer" data-en="Static page · Scores run in your browser" data-zh="静态页面 · 评分在浏览器本地计算">Static page · Scores run in your browser</div>
+</main><script>
+(()=>{let lang=(navigator.language||"en").toLowerCase().startsWith("zh")?"zh":"en";function render(){document.documentElement.lang=lang==="zh"?"zh-CN":"en";document.querySelectorAll("[data-en][data-zh]").forEach(e=>e.textContent=lang==="zh"?e.dataset.zh:e.dataset.en);document.title=lang==="zh"?"中前卫 · 实况球员卡评分":"Central Midfielder · eFootball Card Rating";const b=document.getElementById("lang");b.textContent=lang==="en"?"中文":"English";b.setAttribute("aria-label",lang==="en"?"Switch to Chinese":"切换到英文")}document.getElementById("lang").addEventListener("click",()=>{lang=lang==="en"?"zh":"en";render()});render()})();
+</script></body></html>
+

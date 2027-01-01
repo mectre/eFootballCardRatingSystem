@@ -47,7 +47,7 @@
 | ID | 暂定中文名 | 英文/数据字段参考 | 备注 |
 |---|---|---|---|
 | weak_foot_accuracy | 非惯用脚精度 | Weak Foot Accuracy | 与非惯用脚使用频率（Weak Foot Usage）区分；当前只确认精度纳入评分 |
-| leg_length | 伸腿覆盖直径 | Leg Length | 数据库可能标作 Leg Length；中文口径暂按用户所说“伸腿覆盖直径”记录 |
+| leg_reach_diameter | 伸腿覆盖直径 | Leg Reach Diameter | 与球员身高分开记录；影锋当前权重表尚未给它计分 |
 | height | 身高 | Height | 通常以厘米记录 |
 | st_skill_count | ST 技能数量 | ST Skill Count | 按 [st_skills.md](st_skills.md) 中匹配到的不同技能 ID 计数 |
 
@@ -62,3 +62,4 @@
 - 身高 ≤160cm 为 0 分；其后每厘米 +0.1 分，即 `(身高_cm - 160) / 10`，允许超过 200cm 后超过 4 分。
 
 详细权重及公式见 [shadow_striker_weights.md](shadow_striker_weights.md)。
+
