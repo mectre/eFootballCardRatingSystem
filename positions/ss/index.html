@@ -34,8 +34,10 @@
     .header-actions { display: flex; align-items: center; gap: 9px; }
     .home-link { display: inline-block; border: 1px solid #526557; color: var(--text); background: #25322a; padding: 9px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; text-decoration: none; }
     .home-link:hover { border-color: var(--green); }
-    .language-toggle { min-width: 70px; border: 1px solid #526557; color: var(--text); background: #25322a; padding: 9px 12px; border-radius: 999px; font-weight: 750; }
-    .language-toggle:hover { border-color: var(--green); }
+    .language-control { display: flex; align-items: center; gap: 8px; }
+    .language-control label { color: var(--muted); font-size: 12px; font-weight: 700; }
+    .language-select { min-width: 126px; border: 1px solid #526557; color: var(--text); background: #25322a; padding: 9px 30px 9px 11px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .language-select:hover, .language-select:focus { border-color: var(--green); outline: none; }
     .layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, .75fr); gap: 18px; align-items: start; }
     .stack { display: grid; gap: 18px; }
     .panel { background: linear-gradient(145deg, rgba(34,47,39,.96), rgba(22,30,26,.98)); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: 0 18px 45px #0002; }
@@ -83,6 +85,15 @@
     .score { font-size: clamp(46px, 7vw, 70px); letter-spacing: -.06em; line-height: 1; font-weight: 800; margin: 8px 0 8px; color: var(--green); font-variant-numeric: tabular-nums; }
     .score-unit { font-size: 14px; color: var(--muted); letter-spacing: 0; margin-left: 5px; }
     .score-note { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .score-highlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 17px; }
+    .score-highlight { min-width: 0; border: 1px solid #456046; border-radius: 12px; padding: 11px 12px; background: #142017; }
+    .score-highlight.special { border-color: #66533a; background: #201c14; }
+    .score-highlight span { display: block; color: var(--muted); font-size: 11px; line-height: 1.35; }
+    .score-highlight strong { display: block; margin-top: 5px; color: var(--green); font-size: clamp(22px, 4vw, 30px); line-height: 1; font-variant-numeric: tabular-nums; }
+    .score-highlight.special strong { color: var(--amber); }
+    .copy-result { margin-left: auto; }
+    .break-row.attribute-score { font-size: 11px; padding: 5px 0; }
+    .break-row.attribute-score strong { font-size: 11px; }
     .breakdown { margin-top: 20px; display: grid; gap: 8px; }
     .break-row { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid #ffffff0d; padding: 7px 0; font-size: 12px; }
     .break-row span:first-child { color: #d5dfd5; }
@@ -97,7 +108,7 @@
     .footer a { color: var(--green); text-decoration: none; }
     .footer a:hover { text-decoration: underline; }
     @media (max-width: 850px) { .layout { grid-template-columns: 1fr; } .result-panel { position: static; } }
-    @media (max-width: 540px) { .shell { width: min(100% - 20px, 700px); padding-top: 18px; } header { align-items: flex-start; flex-direction: column; margin-bottom: 18px; } .panel { padding: 15px; } .attributes { gap: 8px; } .attributes.triple { grid-template-columns: 1fr; } .identity-grid { grid-template-columns: 1fr 115px; } .extras { grid-template-columns: 1fr; } .upload { align-items: flex-start; flex-wrap: wrap; } .upload .button { margin-left: 57px; } }
+    @media (max-width: 540px) { .shell { width: min(100% - 20px, 700px); padding-top: 18px; } header { align-items: flex-start; flex-direction: column; margin-bottom: 18px; } .header-actions { width: 100%; flex-wrap: wrap; } .language-control { margin-left: auto; } .panel { padding: 15px; } .attributes { gap: 8px; } .attributes.triple { grid-template-columns: 1fr; } .identity-grid { grid-template-columns: 1fr 115px; } .extras { grid-template-columns: 1fr; } .upload { align-items: flex-start; flex-wrap: wrap; } .upload .button { margin-left: 57px; } }
   </style>
 </head>
 <body>
@@ -108,7 +119,7 @@
         <h1 data-en="Player Card Rating" data-zh="球员卡评分器">Player Card Rating</h1>
         <p class="subtitle" data-en="Enter a Shadow Striker card and calculate its score using the current weights and breakpoints. OCR runs in your browser and can be reviewed before scoring." data-zh="输入影锋卡数据，按当前权重和收益拐点计算。OCR 在浏览器中运行，评分前可校对识别结果。">Enter a Shadow Striker card and calculate its score using the current weights and breakpoints. OCR runs in your browser and can be reviewed before scoring.</p>
       </div>
-      <div class="header-actions"><a class="home-link" href="../../index.html" data-en="All positions" data-zh="全部位置">All positions</a><div class="position-pill" data-en="Shadow Striker · SS" data-zh="影锋 · SS">Shadow Striker · SS</div><button id="language-toggle" class="language-toggle" type="button" aria-label="Switch language">中文</button></div>
+      <div class="header-actions"><a class="home-link" href="../../index.html" data-en="All positions" data-zh="全部位置">All positions</a><div class="position-pill" data-en="Shadow Striker · SS" data-zh="影锋 · SS">Shadow Striker · SS</div><div class="language-control"><label for="language-select" data-en="Language" data-zh="语言">Language</label><select id="language-select" class="language-select" aria-label="Language"><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option></select></div></div>
     </header>
 
     <div class="layout">
@@ -124,7 +135,7 @@
           <img id="preview" class="preview" alt="Player card screenshot for OCR">
           <div class="toolbar">
             <label class="hint" for="ocr-layout" data-en="Screenshot type" data-zh="截图类型">Screenshot type</label>
-            <select id="ocr-layout" class="button small" aria-label="Screenshot type"><option value="auto" data-en="Auto detect" data-zh="自动判断">Auto detect</option><option value="zh-report" data-en="Chinese · wide report" data-zh="中文 · 横版报告">Chinese · wide report</option><option value="en-details" data-en="English · player details" data-zh="英文 · 球员详情">English · player details</option><option value="ja-details" data-en="Japanese · player details" data-zh="日文 · 球员详情">Japanese · player details</option><option value="full" data-en="Whole image" data-zh="整图识别">Whole image</option></select>
+            <select id="ocr-layout" class="button small" aria-label="Screenshot type"><option value="auto" data-en="Auto detect" data-zh="自动判断">Auto detect</option><option value="zh-report" data-en="大众评球 screenshot" data-zh="大众评球截图">大众评球 screenshot</option><option value="en-details" data-en="eFHUB screenshot" data-zh="eFHUB 截图">eFHUB screenshot</option><option value="ja-details" data-en="eFHUB screenshot (Japanese)" data-zh="eFHUB 日文截图">eFHUB screenshot (Japanese)</option><option value="full" data-en="Whole image" data-zh="整图识别">Whole image</option></select>
             <button class="button primary" id="run-ocr" type="button" disabled data-en="Recognize & fill" data-zh="识别并填入">Recognize & fill</button>
             <span class="status" id="ocr-status" role="status" aria-live="polite"></span>
           </div>
@@ -160,13 +171,18 @@
         <div class="score-label" data-en="Total Score" data-zh="当前总分">Total Score</div>
         <div class="score" id="total-score">—<span class="score-unit">pts</span></div>
         <div class="score-note" data-en="Base attributes use weighted scoring. ST skills, weak-foot accuracy, and height add points directly. No 100-point cap." data-zh="基础属性按权重计分；ST 技能、非惯用脚精度和身高直接加分。总分不封顶 100。">Base attributes use weighted scoring. ST skills, weak-foot accuracy, and height add points directly. No 100-point cap.</div>
+        <div class="score-highlights">
+          <div class="score-highlight"><span data-en="Base Attribute Score" data-zh="基础属性得分">Base Attribute Score</span><strong id="base-attribute-score">—</strong></div>
+          <div class="score-highlight special"><span data-en="Special Bonus Score" data-zh="特殊加分">Special Bonus Score</span><strong id="special-bonus-score">—</strong></div>
+        </div>
         <div id="missing-list" class="missing" hidden></div>
-        <div class="toolbar"><button id="calculate" class="button primary" type="button" data-en="Calculate Score" data-zh="计算评分">Calculate Score</button><button id="reset" class="button" type="button" data-en="Clear" data-zh="清空">Clear</button></div>
+        <div class="toolbar"><button id="calculate" class="button primary" type="button" data-en="Calculate Score" data-zh="计算评分">Calculate Score</button><button id="reset" class="button" type="button" data-en="Clear" data-zh="清空">Clear</button><button id="copy-result" class="button small copy-result" type="button" disabled data-en="Copy Result" data-zh="复制结果">Copy Result</button></div>
+        <div id="copy-status" class="status" role="status" aria-live="polite"></div>
         <div class="breakdown" id="breakdown"></div>
         <div class="formula"><strong data-en="Scoring Rule" data-zh="计分规则">Scoring Rule</strong><br><span data-en="Each attribute uses its configured breakpoint. Values at or below it use that attribute's weight; values above it use the next tier's weight. The last tier defaults to 0 above its breakpoint." data-zh="每项属性使用配置文件中的收益拐点。拐点及以下按该属性权重计分；超过拐点的部分按下一档权重计分。最后一档默认在拐点以上计 0 分。">Each attribute uses its configured breakpoint. Values at or below it use that attribute's weight; values above it use the next tier's weight. The last tier defaults to 0 above its breakpoint.</span></div>
       </aside>
     </div>
-    <div class="footer"><span data-en="Static page · OCR and scoring run locally in your browser · Position: SS" data-zh="静态页面 · OCR 和评分在浏览器本地处理 · 当前评分位置：影锋">Static page · OCR and scoring run locally in your browser · Position: SS</span> · <span>v0.2.0</span> · <a href="../../CHANGELOG.md" data-en="Changelog" data-zh="更新日志">Changelog</a></div>
+    <div class="footer"><span data-en="Static page · OCR and scoring run locally in your browser · Position: SS" data-zh="静态页面 · OCR 和评分在浏览器本地处理 · 当前评分位置：影锋">Static page · OCR and scoring run locally in your browser · Position: SS</span> · <span>v0.3.0</span> · <a href="../../CHANGELOG.md" data-en="Changelog" data-zh="更新日志">Changelog</a></div>
   </main>
 
   <script src="../../data/catalog.js"></script>
@@ -182,10 +198,12 @@
         "eFootball Card Rating": "eFootball 選手カード評価", "Player Card Rating": "選手カード評価ツール",
         "Enter a Shadow Striker card and calculate its score using the current weights and breakpoints. OCR runs in your browser and can be reviewed before scoring.": "セカンドトップの選手カードを入力し、現在の重みと閾値で評価します。OCRはブラウザー内で実行され、採点前に確認・修正できます。",
         "All positions": "全ポジション", "Shadow Striker · SS": "セカンドトップ · SS", "Screenshot OCR": "スクリーンショットOCR",
+        "Language": "言語", "大众评球 screenshot": "大众评球のスクリーンショット", "eFHUB screenshot": "eFHUBのスクリーンショット", "eFHUB screenshot (Japanese)": "eFHUBのスクリーンショット（日本語）",
         "Load on demand": "必要時に読み込み", "Choose a card image": "選手カード画像を選択", "Choose a screenshot layout. PaddleOCR loads its model on first use; your image is processed in this browser.": "スクリーンショット形式を選択してください。初回はPaddleOCRモデルを読み込みます。画像はこのブラウザー内で処理されます。",
         "Choose image": "画像を選択", "Screenshot type": "スクリーンショット形式", "Auto detect": "自動判定", "Chinese · wide report": "中国語 · 横長レポート", "English · player details": "英語 · 選手詳細", "Japanese · player details": "日本語 · 選手詳細", "Whole image": "画像全体", "Recognize & fill": "OCRして入力",
         "Extract fields": "テキストから抽出", "Review or edit OCR": "認識結果を確認・編集", "Card Details": "カード情報", "Player / Card name": "選手名 / カード名", "Height (cm)": "身長 (cm)", "Weak Foot Accuracy": "逆足精度", "Level 1–4": "レベル 1–4", "Select": "選択してください", "1 · Low": "1 · 低い", "2 · Medium": "2 · 普通", "3 · High": "3 · 高い", "4 · Very High": "4 · 最高",
-        "Leg Reach Diameter": "脚部カバー直径", "cm · Not scored yet": "cm · 採点対象外", "ST Skill Count": "Show Timeスキル数", "Auto-counted": "自動集計", "Base Attributes": "基本能力値", "Card values 0–120": "能力値 0–120", "ST Skills": "Show Timeスキル", "+1 point each": "1個につき+1点", "Shadow Striker Score": "セカンドトップ評価", "Total Score": "合計点",
+        "Leg Reach Diameter": "脚部カバー直径", "cm · Not scored yet": "cm · 採点対象外", "ST Skill Count": "Show Timeスキル数", "Auto-counted": "自動集計", "Base Attributes": "基本能力値", "Card values 0–120": "能力値 0–120", "ST Skills": "Show Timeスキル", "+1 point each": "1個につき+1点", "Shadow Striker Score": "セカンドトップ評価", "Total Score": "合計点", "Base Attribute Score": "基本能力値スコア", "Special Bonus Score": "特別加算スコア", "Copy Result": "結果をコピー", "Copied to clipboard.": "クリップボードにコピーしました。", "Copy failed. Select and copy the result text manually.": "コピーできませんでした。結果テキストを選択してコピーしてください。",
+        "Weight per point": "能力値1点あたりの重み", "Breakpoint": "分岐点", "Above breakpoint": "分岐点を超えた後の重み", "Attribute Scores": "能力値ごとのスコア", "Player name": "選手名", "Player / Card name": "選手名 / カード名", "Rating": "評価", "Not provided": "未入力", "Special Bonus Score": "特別加算スコア",
         "Base attributes use weighted scoring. ST skills, weak-foot accuracy, and height add points directly. No 100-point cap.": "基本能力値は重み付けして計算します。Show Timeスキル、逆足精度、身長の点数を加算し、合計点に上限はありません。",
         "Calculate Score": "スコアを計算", "Clear": "クリア", "Scoring Rule": "採点ルール", "Each attribute uses its configured breakpoint. Values at or below it use that attribute's weight; values above it use the next tier's weight. The last tier defaults to 0 above its breakpoint.": "各能力値には設定済みの閾値を使います。閾値以下はその能力値の重み、超過分は次の段階の重みで計算します。最後の段階は、閾値を超えた分を既定で0点とします。",
         "Static page · OCR and scoring run locally in your browser · Position: SS": "静的ページ · OCRと採点はブラウザー内で処理 · ポジション：SS", "Changelog": "更新履歴", "Tier weight": "段階の重み",
@@ -314,18 +332,23 @@
         }];
       }));
       const percentText = value => `${Number(value.toFixed(2))}%`;
+      const attributeMetaText = attribute => {
+        const weights = attributeWeights.get(attribute.id);
+        const detail = [`${tr("Weight per point", "每点权重")} ${percentText(weights.currentPercent)}`];
+        if (attribute.breakpoint !== null) detail.push(`${tr("Breakpoint", "收益拐点")} ${attribute.breakpoint}`, `${tr("Above breakpoint", "拐点后权重")} ${percentText(weights.abovePercent)}`);
+        return detail.join(" · ");
+      };
 
       for (const tier of tiers) {
         const group = document.createElement("section");
         group.className = "tier";
         const groupAttrs = attributes.filter(attribute => attribute.tier === tier.id);
-        const total = groupAttrs.reduce((sum, attribute) => sum + attributeWeights.get(attribute.id).currentPercent, 0);
-        group.innerHTML = `<h3 class="tier-title">${tr(tier.label.en, tier.label.zh)} <span>${tr("Tier weight", "档位权重")} ${percentText(total)}</span></h3><div class="attributes"></div>`;
+        group.innerHTML = `<h3 class="tier-title">${tr(tier.label.en, tier.label.zh)}</h3><div class="attributes"></div>`;
         const grid = group.querySelector(".attributes");
         groupAttrs.forEach(a => {
           const label = document.createElement("div");
           label.className = "field";
-          label.innerHTML = `<label for="stat-${a.id}">${tr(a.label.en, a.label.zh)}${a.breakpoint !== null ? ` <span class="sub">· T=${a.breakpoint}</span>` : ""}</label><input id="stat-${a.id}" data-stat="${a.id}" type="number" min="${statMin}" max="${statMax}" step="1" inputmode="numeric" placeholder="${statMin}–${statMax}">`;
+          label.innerHTML = `<label for="stat-${a.id}">${tr(a.label.en, a.label.zh)} <span class="sub">· ${attributeMetaText(a)}</span></label><input id="stat-${a.id}" data-stat="${a.id}" type="number" min="${statMin}" max="${statMax}" step="1" inputmode="numeric" placeholder="${statMin}–${statMax}">`;
           grid.appendChild(label);
         });
         fieldRoot.appendChild(group);
@@ -345,9 +368,26 @@
       const statInputs = [...document.querySelectorAll("[data-stat]")];
       const skillInputs = [...document.querySelectorAll("[data-skill]")];
       let hasCalculated = false;
+      let lastScores = null;
       const number = (id) => Number($("stat-" + id).value || 0);
       function updateSkillCount() { $("skill-count").value = skillInputs.filter(i => i.checked).length; }
-      skillInputs.forEach(input => input.addEventListener("change", updateSkillCount));
+      function invalidateScore() {
+        if (!lastScores && !hasCalculated) return;
+        lastScores = null;
+        hasCalculated = false;
+        $("copy-result").disabled = true;
+        $("copy-status").textContent = "";
+        $("base-attribute-score").textContent = "—";
+        $("special-bonus-score").textContent = "—";
+        $("total-score").innerHTML = `—<span class="score-unit">${tr("pts", "分")}</span>`;
+        $("score-state").textContent = tr("Waiting for input", "等待输入");
+        $("breakdown").innerHTML = `<div class="break-row"><span>${tr("Scores appear after all fields are complete", "填写完整后显示各项得分")}</span><strong>—</strong></div>`;
+      }
+      skillInputs.forEach(input => input.addEventListener("change", () => { updateSkillCount(); invalidateScore(); }));
+      [...statInputs, $("height"), $("weak-foot"), $("card-name"), $("leg-reach")].forEach(input => {
+        input.addEventListener("input", invalidateScore);
+        input.addEventListener("change", invalidateScore);
+      });
       function setOcrStatus(en, zh, className = "status") {
         status.className = className;
         status.textContent = tr(en, zh);
@@ -370,6 +410,10 @@
         if (footValue === "") missing.push(tr("Weak Foot Accuracy", "非惯用脚精度"));
         if (missing.length) {
           hasCalculated = false;
+          lastScores = null;
+          $("copy-result").disabled = true;
+          $("base-attribute-score").textContent = "—";
+          $("special-bonus-score").textContent = "—";
           $("missing-list").hidden = false;
           $("missing-list").textContent = tr("Please complete", "还需填写") + ": " + [...new Set(missing)].join(", ");
           $("score-state").textContent = tr("Incomplete", "资料不完整");
@@ -381,6 +425,7 @@
         hasCalculated = true;
         let attributeTotal = 0;
         const rows = [];
+        const attributeRows = [];
         for (const a of attributes) {
           const x = number(a.id);
           const weights = attributeWeights.get(a.id);
@@ -388,28 +433,88 @@
             ? x * weights.currentPercent / 100
             : Math.min(x, a.breakpoint) * weights.currentPercent / 100 + Math.max(x - a.breakpoint, 0) * weights.abovePercent / 100;
           attributeTotal += score;
-          rows.push(`<div class="break-row"><span>${tr(a.label.en, a.label.zh)} <span class="tiny">${x}${a.breakpoint !== null ? ` · T=${a.breakpoint}` : ""}</span></span><strong>${score.toFixed(2)}</strong></div>`);
+          attributeRows.push({ id: a.id, value: x, score });
+          rows.push(`<div class="break-row attribute-score"><span>${tr(a.label.en, a.label.zh)} <span class="tiny">${x}</span></span><strong>${score.toFixed(2)}</strong></div>`);
         }
         const skillCount = skillInputs.filter(i => i.checked).length;
         const skillScore = skillCount * bonuses.stSkillPointsEach;
         const footScore = Number(footValue) * bonuses.weakFootPointsPerLevel;
         const heightScore = Math.max(bonuses.height.minimumPoints, (Number(heightValue) - bonuses.height.baseCm) / bonuses.height.centimetersPerPoint);
-        const total = attributeTotal + skillScore + footScore + heightScore;
-        rows.push(`<div class="break-row"><span>${tr("Base Attribute Subtotal", "基础属性小计")}</span><strong>${attributeTotal.toFixed(2)}</strong></div>`);
+        const specialTotal = skillScore + footScore + heightScore;
+        const total = attributeTotal + specialTotal;
+        rows.push(`<div class="break-row"><span>${tr("Special Bonus Score", "特殊加分小计")}</span><strong>+${specialTotal.toFixed(2)}</strong></div>`);
         rows.push(`<div class="break-row"><span>${tr(`ST Skills (${skillCount} × ${bonuses.stSkillPointsEach})`, `ST 技能 (${skillCount} × ${bonuses.stSkillPointsEach})`)}</span><strong>+${skillScore.toFixed(2)}</strong></div>`);
         rows.push(`<div class="break-row"><span>${tr(`Weak Foot Accuracy (${footValue} × ${bonuses.weakFootPointsPerLevel})`, `非惯用脚精度 (${footValue} × ${bonuses.weakFootPointsPerLevel})`)}</span><strong>+${footScore.toFixed(2)}</strong></div>`);
         rows.push(`<div class="break-row"><span>${tr(`Height (${heightValue} cm)`, `身高 (${heightValue} cm)`)}</span><strong>+${heightScore.toFixed(2)}</strong></div>`);
         rows.push(`<div class="break-row total"><span>${tr("Total", "总分")}</span><strong>${total.toFixed(2)}</strong></div>`);
+        lastScores = {
+          attributeTotal, specialTotal, total, attributeRows, skillCount, skillScore, footScore, heightScore,
+          footValue: Number(footValue), heightValue: Number(heightValue),
+          selectedSkills: skillInputs.filter(input => input.checked).map(input => input.dataset.skill)
+        };
+        $("base-attribute-score").textContent = attributeTotal.toFixed(2);
+        $("special-bonus-score").textContent = `+${specialTotal.toFixed(2)}`;
+        $("copy-result").disabled = false;
+        $("copy-status").textContent = "";
         $("total-score").innerHTML = `${total.toFixed(2)}<span class="score-unit">${tr("pts", "分")}</span>`;
         $("breakdown").innerHTML = rows.join("");
         $("score-state").textContent = $("card-name").value.trim() ? `${$("card-name").value.trim()} · ${tr("Scored", "已评分")}` : tr(config.position.label.en, `${config.position.label.zh}卡评分`);
       }
       $("calculate").addEventListener("click", compute);
 
+      function resultAsText() {
+        const noValue = tr("Not provided", "未填写");
+        const selectedSkills = lastScores.selectedSkills.map(id => {
+          const skill = skillList.find(item => item.id === id);
+          return skill ? tr(skill.label.en, skill.label.zh) : id;
+        });
+        return [
+          `${tr("Player / Card name", "球员 / 卡片名称")}: ${$("card-name").value.trim() || noValue}`,
+          `${tr(config.position.label.en, config.position.label.zh)} · ${tr("Rating", "评分")}`,
+          `${tr("Base Attribute Score", "基础属性得分")}: ${lastScores.attributeTotal.toFixed(2)}`,
+          `${tr("Special Bonus Score", "特殊加分")}: +${lastScores.specialTotal.toFixed(2)}`,
+          `${tr("Total Score", "总分")}: ${lastScores.total.toFixed(2)} ${tr("pts", "分")}`,
+          "",
+          `${tr("Attribute Scores", "属性得分")}:`,
+          ...lastScores.attributeRows.map(row => {
+            const attribute = attributes.find(item => item.id === row.id);
+            return `- ${tr(attribute.label.en, attribute.label.zh)} (${row.value}): ${row.score.toFixed(2)}`;
+          }),
+          "",
+          `${tr("ST Skills", "ST 技能")} (${lastScores.skillCount}): ${selectedSkills.length ? selectedSkills.join(", ") : noValue}`,
+          `${tr("Weak Foot Accuracy", "非惯用脚精度")}: ${lastScores.footValue} (+${lastScores.footScore.toFixed(2)})`,
+          `${tr("Height", "身高")}: ${lastScores.heightValue} cm (+${lastScores.heightScore.toFixed(2)})`
+        ].join("\n");
+      }
+      $("copy-result").addEventListener("click", async () => {
+        if (!lastScores) return;
+        const text = resultAsText();
+        try {
+          if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+          else {
+            const temporary = document.createElement("textarea");
+            temporary.value = text;
+            temporary.style.position = "fixed";
+            temporary.style.opacity = "0";
+            document.body.appendChild(temporary);
+            temporary.select();
+            const copied = document.execCommand("copy");
+            temporary.remove();
+            if (!copied) throw new Error("Clipboard unavailable");
+          }
+          $("copy-status").textContent = tr("Copied to clipboard.", "结果已复制到剪贴板。");
+        } catch (error) {
+          console.error("Could not copy score result", error);
+          $("copy-status").textContent = tr("Copy failed. Select and copy the result text manually.", "复制失败，请手动选择并复制结果文字。");
+        }
+      });
+
       function resetForm() {
         $("card-name").value = ""; $("height").value = ""; $("leg-reach").value = ""; $("weak-foot").value = "";
         statInputs.forEach(i => { i.value = ""; i.classList.remove("invalid"); });
         skillInputs.forEach(i => i.checked = false); updateSkillCount();
+        hasCalculated = false; lastScores = null; $("copy-result").disabled = true; $("copy-status").textContent = "";
+        $("base-attribute-score").textContent = "—"; $("special-bonus-score").textContent = "—";
         $("total-score").innerHTML = `—<span class="score-unit">${tr("pts", "分")}</span>`;
         $("score-state").textContent = tr("Waiting for input", "等待输入");
         $("missing-list").hidden = true;
@@ -436,7 +541,7 @@
         setOcrStatus("Image ready. OCR loads when started.", "图片已选好，点击后加载 OCR。");
       });
 
-      function norm(s) { return s.toLowerCase().replace(/[\s\-–—_·・:：]/g, "").replace(/[|丨]/g, "1"); }
+      function norm(s) { return s.toLowerCase().replace(/[\s\-–—_·・:：*＊★☆]/g, "").replace(/[|丨]/g, "1"); }
       function findNumberAfterLabel(text, aliases) {
         const lines = text.split(/\n+/).map(s => s.trim()).filter(Boolean);
         const all = [...new Set(attributes.flatMap(a => [a.label.en, a.label.zh, a.label.ja, ...a.aliases]))].sort((a, b) => b.length - a.length);
@@ -489,14 +594,15 @@
       }
       function skillTextHasAlias(text, alias) {
         if (text.includes(alias)) return true;
-        // Fuzzy matching is only safe when the OCR returned one skill label by itself.
-        // Do not slide over a concatenated skills row: unrelated labels can otherwise
-        // produce accidental one-character matches.
-        return alias.length >= 9 && Math.abs(text.length - alias.length) <= 1 && withinOneEdit(text, alias);
+        // Each Skills-region OCR item is kept as its own line, so a one-character
+        // recognition error is safe to correct even for short Chinese skill names.
+        // Never fuzzy-match concatenated text from the full screenshot.
+        return alias.length >= 4 && Math.abs(text.length - alias.length) <= 1 && withinOneEdit(text, alias);
       }
       function parseOCR(text, layout = $("ocr-layout").value) {
         const normalized = text.replace(/\r/g, "\n");
         let parsed = 0;
+        invalidateScore();
         $("weak-foot").value = "";
         skillInputs.forEach(input => { input.checked = false; });
         for (const a of attributes) {
@@ -526,14 +632,21 @@
           if (level) foot = Number(level[1]);
         }
         if (foot) { $("weak-foot").value = String(foot); parsed++; }
+        const nameSection = normalized.match(/---\s*(?:player name|球员姓名|選手名)\s*---([\s\S]*?)(?=\n---|$)/i);
+        if (nameSection) {
+          const nameLine = nameSection[1].split("\n").map(line => line.trim()).find(Boolean) || "";
+          const playerName = nameLine.replace(/^(?:player\s+name|球员姓名|選手名)\s*[:：-]?\s*/i, "").replace(/[•*＊★☆]/g, "").replace(/\s+/g, " ").trim();
+          if (playerName.length > 0 && playerName.length <= 48 && /[\p{L}\u3400-\u9fff]/u.test(playerName)) $("card-name").value = playerName;
+        }
         let detectedSkills = 0;
         const skillsSection = normalized.match(/---\s*(?:skills|技能|球员技巧|スキル|特殊スキル|STスキル)\s*---([\s\S]*?)(?=\n---|$)/i);
         const skillsText = skillsSection ? skillsSection[1] : normalized;
         const skillLines = skillsText.split("\n").map(line => norm(line)).filter(Boolean);
+        const allOcrLines = normalized.split("\n").map(line => norm(line)).filter(Boolean);
         for (const input of skillInputs) {
           const item = skillList.find(skill => skill.id === input.dataset.skill);
           const aliases = [item.label.en, item.label.zh, item.label.ja, ...item.aliases].map(norm);
-          const exactMatch = aliases.some(alias => alias && skillLines.some(line => line.includes(alias)));
+          const exactMatch = aliases.some(alias => alias && [...skillLines, ...allOcrLines].some(line => line.includes(alias)));
           const fuzzyMatch = !exactMatch && aliases.some(alias => alias && skillLines.some(line => skillTextHasAlias(line, alias)));
           if (exactMatch || fuzzyMatch) {
             if (!input.checked) { input.checked = true; detectedSkills++; }
@@ -548,7 +661,7 @@
       }
       $("parse-text").addEventListener("click", () => parseOCR($("ocr-text").value, $("ocr-layout").value));
 
-      function makeOcrCrop(bitmap, region) {
+      function makeOcrCrop(bitmap, region, preserveColor = false) {
         const sx = Math.round(bitmap.width * region.x);
         const sy = Math.round(bitmap.height * region.y);
         const sw = Math.max(1, Math.round(bitmap.width * region.w));
@@ -558,7 +671,7 @@
         canvas.width = Math.round(sw * scale); canvas.height = Math.round(sh * scale);
         const ctx = canvas.getContext("2d", { willReadFrequently: true });
         ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-        ctx.filter = "grayscale(1) contrast(1.25)";
+        ctx.filter = preserveColor ? "contrast(1.08)" : "grayscale(1) contrast(1.25)";
         ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
         ctx.filter = "none";
         return canvas;
@@ -670,10 +783,21 @@
         if (layout === "full") {
           try {
             const [result] = await ocr.predict(file);
-            return [{ label: tr("Whole image", "整图"), text: (result?.items || []).map(item => item.text || "").join("\n") }];
+            const ratio = bitmap.width / bitmap.height;
+            const nameRegion = ratio > 1.45
+              ? { x: 0.04, y: 0.50, w: 0.17, h: 0.075 }
+              : { x: 0.02, y: 0.012, w: 0.30, h: 0.06 };
+            const nameCrop = makeOcrCrop(bitmap, nameRegion);
+            const [nameResult] = await ocr.predict(nameCrop);
+            return [
+              { label: tr("Player name", "球员姓名"), text: (nameResult?.items || []).map(item => item.text || "").join("\n") },
+              { label: tr("Whole image", "整图"), text: (result?.items || []).map(item => item.text || "").join("\n") }
+            ];
           } finally { bitmap.close?.(); }
         }
+        const nameLabel = tr("Player name", "球员姓名");
         const regions = layout === "zh-report" ? [
+          { label: nameLabel, x: 0.04, y: 0.50, w: 0.17, h: 0.075 },
           { label: tr("Player details", "球员信息"), x: 0.36, y: 0.11, w: 0.24, h: 0.105 },
           { label: tr("Attacking stats", "进攻属性"), x: 0.19, y: 0.27, w: 0.275, h: 0.405 },
           { label: tr("Defensive stats", "防守属性"), x: 0.46, y: 0.27, w: 0.275, h: 0.405 },
@@ -682,6 +806,7 @@
           { label: tr("Leg reach", "伸腿覆盖直径"), x: 0.425, y: 0.68, w: 0.25, h: 0.30 },
           { label: tr("Skills", "技能"), x: 0.68, y: 0.68, w: 0.315, h: 0.30 }
         ] : [
+          { label: nameLabel, x: 0.02, y: 0.012, w: 0.26, h: 0.052 },
           { label: tr("Player details", "球员信息"), x: 0.02, y: 0.01, w: 0.63, h: 0.24 },
           { label: tr("Attacking stats", "进攻属性"), x: 0.02, y: 0.34, w: 0.325, h: 0.43 },
           { label: tr("Defensive stats", "防守属性"), x: 0.345, y: 0.34, w: 0.33, h: 0.43 },
@@ -706,7 +831,15 @@
             setOcrStatus(`PaddleOCR: reading region ${i + 1}/${regions.length}…`, `PaddleOCR：正在识别分区 ${i + 1}/${regions.length}…`);
             const canvas = makeOcrCrop(bitmap, regions[i]);
             const [result] = await ocr.predict(canvas);
-            const items = (result?.items || []).map(item => {
+            let alternateItems = [];
+            if (regions[i].label === tr("Skills", "技能") || regions[i].label === nameLabel) {
+              // Thin lettering, chip borders, and card backgrounds can confuse one
+              // preprocessing style. Retry just these small regions with their colors.
+              const alternateCrop = makeOcrCrop(bitmap, regions[i], true);
+              const [alternateResult] = await ocr.predict(alternateCrop);
+              alternateItems = alternateResult?.items || [];
+            }
+            const items = [...(result?.items || []), ...alternateItems].map(item => {
               const poly = item.poly || [];
               return {
                 text: String(item.text || "").trim(),
@@ -744,7 +877,7 @@
           const layout = chooseOcrLayout(bitmap);
           bitmap.close?.();
           setOcrStatus("Loading PaddleOCR model and browser runtime. First use may take a while…", "正在加载 PaddleOCR 模型和浏览器运行时，首次使用可能需要较长时间…");
-          const language = layout === "en-details" ? "en" : layout === "ja-details" ? "japan" : "ch";
+          const language = layout === "en-details" ? "en" : layout === "ja-details" ? "japan" : layout === "full" && currentLang === "en" ? "en" : layout === "full" && currentLang === "ja" ? "japan" : "ch";
           const ocr = await getPaddleOcr(language);
           const results = await recognizeImagePaddle(ocr, selectedFile, layout);
           const combined = results.map(r => `--- ${r.label} ---\n${r.text}`).join("\n\n");
@@ -752,7 +885,7 @@
           parseOCR(combined, layout);
           if (layout === "en-details" || layout === "ja-details" || layout === "zh-report") {
             const statCount = attributes.filter(attribute => findNumberAfterLabel(combined, [attribute.label.en, attribute.label.zh, attribute.label.ja, ...attribute.aliases]) !== null).length;
-            const layoutName = layout === "zh-report" ? tr("Chinese report", "中文报告") : layout === "ja-details" ? tr("Japanese details", "日文详情") : tr("English details", "英文详情");
+            const layoutName = layout === "zh-report" ? tr("大众评球 screenshot", "大众评球截图") : layout === "ja-details" ? tr("eFHUB screenshot (Japanese)", "eFHUB 日文截图") : tr("eFHUB screenshot", "eFHUB 截图");
             setOcrStatus(`PaddleOCR (${layoutName}) read ${statCount}/16 target stat values.`, `PaddleOCR（${layoutName}）从数值框读取到 ${statCount}/16 项关键属性。`, statCount === 16 ? "status ok" : "status");
           }
         } catch (error) {
@@ -769,8 +902,8 @@
           el.textContent = lang === "ja" ? (japaneseUi[el.dataset.en] || el.dataset.en) : lang === "zh" ? el.dataset.zh : el.dataset.en;
         });
         document.title = lang === "ja" ? "eFootball 選手カード評価 · セカンドトップ" : lang === "zh" ? "实况球员卡评分 · 影锋" : "eFootball Player Card Rating · Shadow Striker";
-        $("language-toggle").textContent = lang === "en" ? "中文" : lang === "zh" ? "日本語" : "English";
-        $("language-toggle").setAttribute("aria-label", lang === "en" ? "Switch to Chinese" : lang === "zh" ? "Switch to Japanese" : "Switch to English");
+        $("language-select").value = lang;
+        $("language-select").setAttribute("aria-label", lang === "ja" ? "言語" : lang === "zh" ? "语言" : "Language");
         $("ocr-layout").setAttribute("aria-label", tr("Screenshot type", "截图类型"));
         $("preview").alt = tr("Player card screenshot for OCR", "待识别的球员卡截图");
         $("card-name").placeholder = tr("e.g. Pelé · Epic", "例如：贝利 · Epic");
@@ -782,12 +915,11 @@
 
         [...fieldRoot.children].forEach((group, index) => {
           const tier = tiers[index];
-          const total = attributes.filter(attribute => attribute.tier === tier.id).reduce((sum, attribute) => sum + attributeWeights.get(attribute.id).currentPercent, 0);
-          group.querySelector(".tier-title").innerHTML = `${tr(tier.label.en, tier.label.zh)} <span>${tr("Tier weight", "档位权重")} ${percentText(total)}</span>`;
+          group.querySelector(".tier-title").textContent = tr(tier.label.en, tier.label.zh);
         });
         statInputs.forEach(input => {
           const a = attributes.find(item => item.id === input.dataset.stat);
-          input.closest(".field").querySelector("label").innerHTML = `${tr(a.label.en, a.label.zh)}${a.breakpoint !== null ? ` <span class="sub">· T=${a.breakpoint}</span>` : ""}`;
+          input.closest(".field").querySelector("label").innerHTML = `${tr(a.label.en, a.label.zh)} <span class="sub">· ${attributeMetaText(a)}</span>`;
         });
         skillInputs.forEach(input => {
           const item = skillList.find(skill => skill.id === input.dataset.skill);
@@ -806,7 +938,7 @@
           $("breakdown").innerHTML = `<div class="break-row"><span>${tr("Scores appear after all fields are complete", "填写完整后显示各项得分")}</span><strong>—</strong></div>`;
         }
       }
-      $("language-toggle").addEventListener("click", () => applyLanguage(currentLang === "en" ? "zh" : currentLang === "zh" ? "ja" : "en"));
+      $("language-select").addEventListener("change", event => applyLanguage(event.currentTarget.value));
       applyLanguage(currentLang);
     })();
   </script>

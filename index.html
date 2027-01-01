@@ -14,13 +14,18 @@
     .eyebrow { color:var(--green); letter-spacing:.13em; text-transform:uppercase; font-weight:800; font-size:12px; margin:0 0 9px; }
     h1 { margin:0; font-size:clamp(30px,5vw,46px); letter-spacing:-.04em; }
     .intro { color:var(--muted); max-width:680px; line-height:1.6; margin:11px 0 0; }
-    .language-toggle { flex:0 0 auto; border:1px solid #526557; color:var(--text); background:#25322a; padding:9px 13px; border-radius:999px; font-weight:750; cursor:pointer; }
-    .language-toggle:hover { border-color:var(--green); }
+    .language-control { flex:0 0 auto; display:flex; align-items:center; gap:9px; }
+    .language-control label { color:var(--muted); font-size:12px; font-weight:700; }
+    .language-select { min-width:138px; border:1px solid #526557; color:var(--text); background:#25322a; padding:9px 30px 9px 12px; border-radius:10px; font-weight:700; cursor:pointer; }
+    .language-select:hover, .language-select:focus { border-color:var(--green); outline:none; }
     .section-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:26px 0 14px; }
     h2 { font-size:18px; margin:0; }
     .hint { font-size:12px; color:var(--muted); }
     .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
-    .position { display:flex; flex-direction:column; min-height:132px; text-decoration:none; color:inherit; background:linear-gradient(145deg,#202c26,#17201b); border:1px solid var(--line); border-radius:16px; padding:17px; transition:.16s ease; }
+    .position { position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; min-height:132px; text-decoration:none; color:inherit; background:linear-gradient(145deg,#202c26,#17201b); border:1px solid var(--line); border-radius:16px; padding:17px; transition:.16s ease; }
+    .position::before { content:""; position:absolute; z-index:-1; top:-16%; right:0; bottom:-16%; width:53%; background-image:var(--position-player-image); background-repeat:no-repeat; background-position:center 25%; background-size:cover; filter:grayscale(1) contrast(1.12); opacity:.23; mask-image:linear-gradient(90deg,transparent 0%,#000 36%); pointer-events:none; transition:opacity .16s ease; }
+    .position:hover::before { opacity:.36; }
+    .position .topline, .position .state { position:relative; z-index:1; }
     .position:hover { transform:translateY(-2px); border-color:#739d52; }
     .topline { display:flex; align-items:center; justify-content:space-between; gap:10px; }
     .name { font-size:16px; font-weight:750; }
@@ -43,23 +48,23 @@
         <h1 data-en="Choose a Position" data-zh="选择球员位置">Choose a Position</h1>
         <p class="intro" data-en="Rate each player card for the role you want to use it in. Shadow Striker scoring is ready; the other position rules will be added as we define their weights." data-zh="按球员卡要承担的位置分别评分。目前影锋评分已可用；其他位置会在权重确定后逐步加入。">Rate each player card for the role you want to use it in. Shadow Striker scoring is ready; the other position rules will be added as we define their weights.</p>
       </div>
-      <button id="language-toggle" class="language-toggle" type="button" aria-label="Switch to Chinese">中文</button>
+      <div class="language-control"><label for="language-select" data-en="Language" data-zh="语言">Language</label><select id="language-select" class="language-select" aria-label="Language"><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option></select></div>
     </header>
     <div class="section-head"><h2 data-en="Positions" data-zh="位置列表">Positions</h2><span class="hint" data-en="11 roles" data-zh="共 11 个位置">11 roles</span></div>
     <section class="grid" aria-label="Player positions">
-      <a class="position" href="positions/cf/index.html"><div class="topline"><span class="name" data-en="Center Forward" data-zh="中锋">Center Forward</span><span class="code">CF</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
-      <a class="position ready" href="positions/ss/index.html"><div class="topline"><span class="name" data-en="Shadow Striker" data-zh="影锋">Shadow Striker</span><span class="code">SS</span></div><span class="state" data-en="Scoring page available →" data-zh="评分页面已可用 →">Scoring page available →</span></a>
-      <a class="position" href="positions/inside-winger/index.html"><div class="topline"><span class="name" data-en="Cut-in Winger" data-zh="内切型边锋">Cut-in Winger</span><span class="code">WG · CUT-IN</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
-      <a class="position" href="positions/crossing-winger/index.html"><div class="topline"><span class="name" data-en="Crossing Winger" data-zh="传中型边锋">Crossing Winger</span><span class="code">WG · CROSS</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
-      <a class="position" href="positions/amf/index.html"><div class="topline"><span class="name" data-en="Attacking Midfielder" data-zh="前腰">Attacking Midfielder</span><span class="code">AMF</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
-      <a class="position" href="positions/cmf/index.html"><div class="topline"><span class="name" data-en="Central Midfielder" data-zh="中前卫">Central Midfielder</span><span class="code">CMF</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
-      <a class="position" href="positions/dmf/index.html"><div class="topline"><span class="name" data-en="Defensive Midfielder" data-zh="后腰">Defensive Midfielder</span><span class="code">DMF</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
-      <a class="position" href="positions/offensive-fullback/index.html"><div class="topline"><span class="name" data-en="Offensive Full-back" data-zh="进攻型边后卫">Offensive Full-back</span><span class="code">OFF FB</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
-      <a class="position" href="positions/defensive-fullback/index.html"><div class="topline"><span class="name" data-en="Defensive Full-back" data-zh="防守型边后卫">Defensive Full-back</span><span class="code">DEF FB</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
-      <a class="position" href="positions/cb/index.html"><div class="topline"><span class="name" data-en="Center Back" data-zh="中后卫">Center Back</span><span class="code">CB</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
-      <a class="position" href="positions/gk/index.html"><div class="topline"><span class="name" data-en="Goalkeeper" data-zh="守门员">Goalkeeper</span><span class="code">GK</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
+      <a class="position" href="positions/cf/index.html" style="--position-player-image:url('assets/players/ibrahimovic.jpg')"><div class="topline"><span class="name" data-en="Center Forward" data-zh="中锋">Center Forward</span><span class="code">CF</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
+      <a class="position ready" href="positions/ss/index.html" style="--position-player-image:url('assets/players/pele.jpg')"><div class="topline"><span class="name" data-en="Shadow Striker" data-zh="影锋">Shadow Striker</span><span class="code">SS</span></div><span class="state" data-en="Scoring page available →" data-zh="评分页面已可用 →">Scoring page available →</span></a>
+      <a class="position" href="positions/inside-winger/index.html" style="--position-player-image:url('assets/players/hazard.jpg')"><div class="topline"><span class="name" data-en="Cut-in Winger" data-zh="内切型边锋">Cut-in Winger</span><span class="code">WG · CUT-IN</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
+      <a class="position" href="positions/crossing-winger/index.html" style="--position-player-image:url('assets/players/figo.jpg')"><div class="topline"><span class="name" data-en="Crossing Winger" data-zh="传中型边锋">Crossing Winger</span><span class="code">WG · CROSS</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
+      <a class="position" href="positions/amf/index.html" style="--position-player-image:url('assets/players/kaka.jpg')"><div class="topline"><span class="name" data-en="Attacking Midfielder" data-zh="前腰">Attacking Midfielder</span><span class="code">AMF</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
+      <a class="position" href="positions/cmf/index.html" style="--position-player-image:url('assets/players/seedorf.jpg')"><div class="topline"><span class="name" data-en="Central Midfielder" data-zh="中前卫">Central Midfielder</span><span class="code">CMF</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
+      <a class="position" href="positions/dmf/index.html" style="--position-player-image:url('assets/players/vieira.jpg')"><div class="topline"><span class="name" data-en="Defensive Midfielder" data-zh="后腰">Defensive Midfielder</span><span class="code">DMF</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
+      <a class="position" href="positions/offensive-fullback/index.html" style="--position-player-image:url('assets/players/lahm.jpg')"><div class="topline"><span class="name" data-en="Offensive Full-back" data-zh="进攻型边后卫">Offensive Full-back</span><span class="code">OFF FB</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
+      <a class="position" href="positions/defensive-fullback/index.html" style="--position-player-image:url('assets/players/thuram.jpg')"><div class="topline"><span class="name" data-en="Defensive Full-back" data-zh="防守型边后卫">Defensive Full-back</span><span class="code">DEF FB</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
+      <a class="position" href="positions/cb/index.html" style="--position-player-image:url('assets/players/varane.jpg')"><div class="topline"><span class="name" data-en="Center Back" data-zh="中后卫">Center Back</span><span class="code">CB</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
+      <a class="position" href="positions/gk/index.html" style="--position-player-image:url('assets/players/buffon.jpg')"><div class="topline"><span class="name" data-en="Goalkeeper" data-zh="守门员">Goalkeeper</span><span class="code">GK</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
     </section>
-    <footer><span data-en="Static site · Scores run in your browser" data-zh="静态网页 · 评分在浏览器本地计算">Static site · Scores run in your browser</span> · <span>v0.2.0</span> · <a href="CHANGELOG.md" data-en="Changelog" data-zh="更新日志">Changelog</a></footer>
+    <footer><span data-en="Static site · Scores run in your browser" data-zh="静态网页 · 评分在浏览器本地计算">Static site · Scores run in your browser</span> · <span>v0.3.0</span> · <a href="CHANGELOG.md" data-en="Changelog" data-zh="更新日志">Changelog</a> · <a href="IMAGE_CREDITS.md" data-en="Image credits" data-zh="图片来源与许可">Image credits</a></footer>
   </main>
   <script>
     (() => {
@@ -68,7 +73,7 @@
         "Rate each player card for the role you want to use it in. Shadow Striker scoring is ready; the other position rules will be added as we define their weights.": "使用予定のポジションごとに選手カードを評価できます。セカンドトップの評価機能を利用できます。ほかのポジションは重みを決めてから追加します。",
         "Positions": "ポジション", "11 roles": "11ポジション", "Center Forward": "センターフォワード", "Shadow Striker": "セカンドトップ",
         "Cut-in Winger": "カットイン型ウイング", "Crossing Winger": "クロス型ウイング", "Attacking Midfielder": "オフェンシブミッドフィルダー", "Central Midfielder": "セントラルミッドフィルダー",
-        "Defensive Midfielder": "ディフェンシブミッドフィルダー", "Offensive Full-back": "攻撃的サイドバック", "Defensive Full-back": "守備的サイドバック", "Center Back": "センターバック", "Goalkeeper": "ゴールキーパー",
+        "Defensive Midfielder": "ディフェンシブミッドフィルダー", "Offensive Full-back": "攻撃的サイドバック", "Defensive Full-back": "守備的サイドバック", "Center Back": "センターバック", "Goalkeeper": "ゴールキーパー", "Language": "言語", "Image credits": "画像クレジット",
         "Scoring setup pending": "評価設定を準備中", "Scoring page available →": "評価ページを利用できます →", "Static site · Scores run in your browser": "静的サイト · スコアはブラウザー内で計算", "Changelog": "更新履歴"
       };
       const browserLanguage = (navigator.language || "en").toLowerCase();
@@ -78,11 +83,11 @@
         document.querySelectorAll("[data-en][data-zh]").forEach(el => { el.textContent = lang === "ja" ? (japaneseUi[el.dataset.en] || el.dataset.en) : lang === "zh" ? el.dataset.zh : el.dataset.en; });
         document.querySelector(".grid").setAttribute("aria-label", lang === "ja" ? "ポジション一覧" : lang === "zh" ? "球员位置" : "Player positions");
         document.title = lang === "ja" ? "eFootball 選手カード評価 · ポジション選択" : lang === "zh" ? "实况球员卡评分 · 选择位置" : "eFootball Card Rating · Choose a Position";
-        const button = document.getElementById("language-toggle");
-        button.textContent = lang === "en" ? "中文" : lang === "zh" ? "日本語" : "English";
-        button.setAttribute("aria-label", lang === "en" ? "Switch to Chinese" : lang === "zh" ? "日本語に切り替え" : "Switch to English");
+        const selector = document.getElementById("language-select");
+        selector.value = lang;
+        selector.setAttribute("aria-label", lang === "ja" ? "言語" : lang === "zh" ? "语言" : "Language");
       }
-      document.getElementById("language-toggle").addEventListener("click", () => { lang = lang === "en" ? "zh" : lang === "zh" ? "ja" : "en"; applyLanguage(); });
+      document.getElementById("language-select").addEventListener("change", event => { lang = event.currentTarget.value; applyLanguage(); });
       applyLanguage();
     })();
   </script>

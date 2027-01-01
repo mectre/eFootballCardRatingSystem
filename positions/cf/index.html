@@ -4,18 +4,50 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101714">
   <title>Center Forward · eFootball Card Rating</title>
   <style>
-    :root{color-scheme:dark;--bg:#101714;--panel:#18211d;--line:#34443a;--text:#f1f5ee;--muted:#a0aea3;--green:#a4e76e;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;color:var(--text);background:radial-gradient(900px 600px at 85% -20%,#263e2d 0%,transparent 55%),var(--bg)}.shell{width:min(760px,calc(100% - 32px));margin:0 auto;padding:34px 0}.top{display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.lang,.back{border:1px solid #526557;color:var(--text);background:#25322a;padding:9px 12px;border-radius:999px;text-decoration:none;font-weight:700;cursor:pointer}.lang:hover,.back:hover{border-color:var(--green)}.position{margin-top:38px;padding:24px;background:linear-gradient(145deg,#202c26,#17201b);border:1px solid var(--line);border-radius:18px}.code{display:inline-block;padding:6px 10px;border:1px solid #567a40;border-radius:999px;color:var(--green);font-size:12px;font-weight:800}h1{font-size:clamp(28px,5vw,40px);margin:16px 0 9px}.note{color:var(--muted);line-height:1.6}.pending{margin-top:18px;padding:14px;border-radius:12px;background:#292719;color:#f5c66a;font-size:13px;line-height:1.55}.footer{color:#819084;text-align:center;font-size:11px;margin-top:22px}
+    :root{color-scheme:dark;--bg:#101714;--panel:#18211d;--line:#34443a;--text:#f1f5ee;--muted:#a0aea3;--green:#a4e76e;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;color:var(--text);background:radial-gradient(900px 600px at 85% -20%,#263e2d 0%,transparent 55%),var(--bg)}.shell{width:min(760px,calc(100% - 32px));margin:0 auto;padding:34px 0}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.language-control{display:flex;align-items:center;gap:8px}.language-control label{color:var(--muted);font-size:12px;font-weight:700}.language-select{min-width:126px;border:1px solid #526557;color:var(--text);background:#25322a;padding:9px 28px 9px 10px;border-radius:10px;font-weight:700;cursor:pointer}.language-select:hover,.language-select:focus,.back:hover{border-color:var(--green);outline:none}.position{margin-top:38px;padding:24px;background:linear-gradient(145deg,#202c26,#17201b);border:1px solid var(--line);border-radius:18px}.code{display:inline-block;padding:6px 10px;border:1px solid #567a40;border-radius:999px;color:var(--green);font-size:12px;font-weight:800}h1{font-size:clamp(28px,5vw,40px);margin:16px 0 9px}.note{color:var(--muted);line-height:1.6}.pending{margin-top:18px;padding:14px;border-radius:12px;background:#292719;color:#f5c66a;font-size:13px;line-height:1.55}.footer{color:#819084;text-align:center;font-size:11px;margin-top:22px}
   </style>
 </head>
 <body><main class="shell">
-  <div class="top"><span class="brand" data-en="eFootball Card Rating" data-zh="实况球员卡评分">eFootball Card Rating</span><button class="lang" id="lang" type="button" aria-label="Switch to Chinese">中文</button></div>
+  <div class="top"><span class="brand" data-en="eFootball Card Rating" data-zh="实况球员卡评分">eFootball Card Rating</span><div class="language-control"><label for="language-select" data-en="Language" data-zh="语言">Language</label><select id="language-select" class="language-select" aria-label="Language"><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option></select></div></div>
   <section class="position"><span class="code">CF</span><h1 data-en="Center Forward" data-zh="中锋">Center Forward</h1>
     <p class="note" data-en="This position has its own card-scoring page. Its attribute weights and scoring rules have not been set yet." data-zh="这个位置会有独立的球员卡评分页面。目前还没有设定对应的属性权重和评分规则。">This position has its own card-scoring page. Its attribute weights and scoring rules have not been set yet.</p>
     <div class="pending" data-en="Scoring setup pending · We can add the calculator after defining this position's weights." data-zh="评分规则待定 · 确定这个位置的权重后即可加入计算器。">Scoring setup pending · We can add the calculator after defining this position's weights.</div>
   </section>
   <p><a class="back" href="../../index.html" data-en="← All positions" data-zh="← 全部位置">← All positions</a></p>
-  <div class="footer" data-en="Static page · Scores run in your browser" data-zh="静态页面 · 评分在浏览器本地计算">Static page · Scores run in your browser</div>
-</main><script>
-(()=>{let lang=(navigator.language||"en").toLowerCase().startsWith("zh")?"zh":"en";function render(){document.documentElement.lang=lang==="zh"?"zh-CN":"en";document.querySelectorAll("[data-en][data-zh]").forEach(e=>e.textContent=lang==="zh"?e.dataset.zh:e.dataset.en);document.title=lang==="zh"?"中锋 · 实况球员卡评分":"Center Forward · eFootball Card Rating";const b=document.getElementById("lang");b.textContent=lang==="en"?"中文":"English";b.setAttribute("aria-label",lang==="en"?"Switch to Chinese":"切换到英文")}document.getElementById("lang").addEventListener("click",()=>{lang=lang==="en"?"zh":"en";render()});render()})();
-</script></body></html>
+  <div class="footer"><span data-en="Static page · Scores run in your browser" data-zh="静态页面 · 评分在浏览器本地计算">Static page · Scores run in your browser</span> · <span>v0.3.0</span> · <a href="../../CHANGELOG.md" data-en="Changelog" data-zh="更新日志">Changelog</a></div>
+</main><script>(()=>{
+  const japanese = {
+    "eFootball Card Rating": "eFootball 選手カード評価",
+    "Language": "言語", "Changelog": "更新履歴",
+    "This position has its own card-scoring page. Its attribute weights and scoring rules have not been set yet.": "このポジション専用の選手カード採点ページを用意します。能力値の重みと採点ルールは未設定です。",
+    "Scoring setup pending · We can add the calculator after defining this position's weights.": "採点設定を準備中 · このポジションの重みを決めた後に計算機能を追加します。",
+    "← All positions": "← 全ポジション",
+    "Static page · Scores run in your browser": "静的ページ · スコアはブラウザー内で計算",
+    "Center Forward": "センターフォワード",
+    "Cut-in Winger": "カットイン型ウイング",
+    "Crossing Winger": "クロス型ウイング",
+    "Attacking Midfielder": "オフェンシブミッドフィルダー",
+    "Central Midfielder": "セントラルミッドフィルダー",
+    "Defensive Midfielder": "ディフェンシブミッドフィルダー",
+    "Offensive Full-back": "攻撃的サイドバック",
+    "Defensive Full-back": "守備的サイドバック",
+    "Center Back": "センターバック",
+    "Goalkeeper": "ゴールキーパー"
+  };
+  const browserLanguage = (navigator.language || "en").toLowerCase();
+  let lang = browserLanguage.startsWith("ja") ? "ja" : browserLanguage.startsWith("zh") ? "zh" : "en";
+  function render() {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+    document.querySelectorAll("[data-en][data-zh]").forEach(element => {
+      element.textContent = lang === "ja" ? (japanese[element.dataset.en] || element.dataset.en) : lang === "zh" ? element.dataset.zh : element.dataset.en;
+    });
+    const position = document.querySelector("h1").dataset.en;
+    document.title = lang === "ja" ? `${japanese[position]} · eFootball 選手カード評価` : lang === "zh" ? `${document.querySelector("h1").dataset.zh} · 实况球员卡评分` : `${position} · eFootball Card Rating`;
+    const selector = document.getElementById("language-select");
+    selector.value = lang;
+    selector.setAttribute("aria-label", lang === "ja" ? "言語" : lang === "zh" ? "语言" : "Language");
+  }
+  document.getElementById("language-select").addEventListener("change", event => { lang = event.currentTarget.value; render(); });
+  render();
+})();</script></body></html>
 

@@ -10,6 +10,19 @@ No unreleased changes yet.
 
 目前没有尚未发布的改动。
 
+## [0.3.0] - 2027-01-01
+
+### Added / 新增
+
+- Added a labeled language dropdown with English, Chinese, and Japanese choices; it defaults to the browser language.
+- Added player-name OCR crops, color-preserving retry passes for names and skills, and short Chinese ST skill typo matching within the Skills region.
+- Added per-attribute point weights and breakpoint details, prominent base and special score summaries, and one-click copy as text.
+- Renamed screenshot type options for 大众评球 and eFHUB, and added semi-transparent position portraits with attribution.
+- 新增带标签的语言下拉框，提供英文、中文和日文，并默认使用浏览器语言。
+- 新增球员名字 OCR 裁剪；技能和名字识别增加保留颜色的重试，并在技能区支持短中文 ST 技能的单字误识别纠正。
+- 展示每项属性的单点权重和收益拐点详情，突出基础属性得分与特殊加分，并支持一键复制文本结果。
+- 更新大众评球与 eFHUB 截图类型标签，首页位置卡片新增半透明球员图并列出图片来源。
+
 ## [0.2.0] - 2027-01-01
 
 ### Added / 新增
