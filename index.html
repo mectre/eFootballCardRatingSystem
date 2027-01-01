@@ -29,6 +29,8 @@
     .position.ready { border-color:#567a40; }
     .position.ready .state { color:var(--green); }
     footer { color:#819084; text-align:center; font-size:11px; padding-top:22px; }
+    footer a { color:#a4e76e; text-decoration:none; }
+    footer a:hover { text-decoration:underline; }
     @media(max-width:760px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media(max-width:500px) { .shell { width:calc(100% - 20px); padding-top:22px; } header { flex-direction:column; } .grid { grid-template-columns:1fr; gap:9px; } .position { min-height:100px; } }
   </style>
@@ -57,7 +59,7 @@
       <a class="position" href="positions/cb/index.html"><div class="topline"><span class="name" data-en="Center Back" data-zh="中后卫">Center Back</span><span class="code">CB</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
       <a class="position" href="positions/gk/index.html"><div class="topline"><span class="name" data-en="Goalkeeper" data-zh="守门员">Goalkeeper</span><span class="code">GK</span></div><span class="state" data-en="Scoring setup pending" data-zh="评分规则待定">Scoring setup pending</span></a>
     </section>
-    <footer data-en="Static site · Scores run in your browser" data-zh="静态网页 · 评分在浏览器本地计算">Static site · Scores run in your browser</footer>
+    <footer><span data-en="Static site · Scores run in your browser" data-zh="静态网页 · 评分在浏览器本地计算">Static site · Scores run in your browser</span> · <span>v0.1.0</span> · <a href="CHANGELOG.md" data-en="Changelog" data-zh="更新日志">Changelog</a> · <a href="https://github.com/mectre/eFootballCardRatingSystem/releases" data-en="Releases" data-zh="版本发布">Releases</a></footer>
   </main>
   <script>
     (() => {
