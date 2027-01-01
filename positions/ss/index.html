@@ -35,7 +35,7 @@
     .home-link { display: inline-block; border: 1px solid #526557; color: var(--text); background: #25322a; padding: 9px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; text-decoration: none; }
     .home-link:hover { border-color: var(--green); }
     .language-control { display: flex; align-items: center; gap: 8px; }
-    .language-control label { color: var(--muted); font-size: 12px; font-weight: 700; }
+    .language-icon { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: var(--green); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .language-select { min-width: 126px; border: 1px solid #526557; color: var(--text); background: #25322a; padding: 9px 30px 9px 11px; border-radius: 10px; font-weight: 700; cursor: pointer; }
     .language-select:hover, .language-select:focus { border-color: var(--green); outline: none; }
     .layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, .75fr); gap: 18px; align-items: start; }
@@ -58,6 +58,14 @@
     .status { min-height: 18px; color: var(--muted); font-size: 12px; }
     .status.error { color: var(--red); }
     .status.ok { color: var(--green); }
+    .ocr-progress { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(5, 10, 7, .78); backdrop-filter: blur(7px); }
+    .ocr-progress[hidden] { display: none; }
+    .ocr-progress-card { display: flex; align-items: center; gap: 17px; width: min(460px, 100%); padding: 24px; border: 1px solid #71964f; border-radius: 18px; background: linear-gradient(145deg, #243428, #17211a); box-shadow: 0 24px 90px #0009; }
+    .ocr-progress-card strong { display: block; color: var(--green); font-size: 19px; }
+    .ocr-progress-card p { margin: 7px 0 0; color: var(--text); font-size: 13px; line-height: 1.5; }
+    .ocr-spinner { width: 38px; height: 38px; flex: 0 0 auto; border: 4px solid #ffffff2a; border-top-color: var(--green); border-radius: 50%; animation: ocr-spin .8s linear infinite; }
+    @keyframes ocr-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .ocr-spinner { animation-duration: 1.8s; } }
     .preview { display: none; max-height: 310px; max-width: 100%; object-fit: contain; margin: 14px auto 0; border-radius: 12px; border: 1px solid var(--line); }
     .field { display: grid; gap: 6px; }
     .field label { font-size: 12px; color: #d5dfd5; font-weight: 650; }
@@ -117,33 +125,33 @@
       <div>
         <p class="eyebrow" data-en="eFootball Card Rating" data-zh="实况球员卡评分">eFootball Card Rating</p>
         <h1 data-en="Player Card Rating" data-zh="球员卡评分器">Player Card Rating</h1>
-        <p class="subtitle" data-en="Enter a Shadow Striker card and calculate its score using the current weights and breakpoints. OCR runs in your browser and can be reviewed before scoring." data-zh="输入影锋卡数据，按当前权重和收益拐点计算。OCR 在浏览器中运行，评分前可校对识别结果。">Enter a Shadow Striker card and calculate its score using the current weights and breakpoints. OCR runs in your browser and can be reviewed before scoring.</p>
+        <p class="subtitle" data-en="Enter a Shadow Striker card and calculate its score using the current weights and breakpoints. Image recognition runs in your browser and can be reviewed before scoring." data-zh="输入影锋卡数据，按当前权重和收益拐点计算。图片识别在浏览器中运行，评分前可校对识别结果。">Enter a Shadow Striker card and calculate its score using the current weights and breakpoints. Image recognition runs in your browser and can be reviewed before scoring.</p>
       </div>
-      <div class="header-actions"><a class="home-link" href="../../index.html" data-en="All positions" data-zh="全部位置">All positions</a><div class="position-pill" data-en="Shadow Striker · SS" data-zh="影锋 · SS">Shadow Striker · SS</div><div class="language-control"><label for="language-select" data-en="Language" data-zh="语言">Language</label><select id="language-select" class="language-select" aria-label="Language"><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option></select></div></div>
+      <div class="header-actions"><a class="home-link" href="../../index.html" data-en="All positions" data-zh="全部位置">All positions</a><div class="position-pill" data-en="Shadow Striker · SS" data-zh="影锋 · SS">Shadow Striker · SS</div><div class="language-control"><svg class="language-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><select id="language-select" class="language-select" aria-label="Language"><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option></select></div></div>
     </header>
 
     <div class="layout">
       <div class="stack">
         <section class="panel" aria-labelledby="ocr-title">
-          <div class="section-head"><h2 id="ocr-title" data-en="Screenshot OCR" data-zh="截图识别">Screenshot OCR</h2><span class="hint" data-en="Load on demand" data-zh="按需加载">Load on demand</span></div>
+          <div class="section-head"><h2 id="ocr-title" data-en="Image recognition" data-zh="图片识别">Image recognition</h2><span class="hint" data-en="Load on demand" data-zh="按需加载">Load on demand</span></div>
           <div class="upload">
             <div class="upload-icon" aria-hidden="true">↥</div>
-            <div class="upload-copy"><strong id="file-name" data-en="Choose a card image" data-zh="选择球员卡截图">Choose a card image</strong><span data-en="Choose a screenshot layout. PaddleOCR loads its model on first use; your image is processed in this browser." data-zh="选择截图布局。PaddleOCR 首次使用会加载模型；图片在本浏览器本地识别。">Choose a screenshot layout. PaddleOCR loads its model on first use; your image is processed in this browser.</span></div>
+            <div class="upload-copy"><strong id="file-name" data-en="Choose a card image" data-zh="选择球员卡截图">Choose a card image</strong><span data-en="Choose a screenshot layout. Image recognition runs in your browser; first use may take a while to load." data-zh="选择截图类型。图片识别在浏览器本地运行，首次加载可能需要一些时间。">Choose a screenshot layout. Image recognition runs in your browser; first use may take a while to load.</span></div>
             <input id="image-file" type="file" accept="image/*" hidden>
             <button class="button" id="choose-image" type="button" data-en="Choose image" data-zh="选图片">Choose image</button>
           </div>
-          <img id="preview" class="preview" alt="Player card screenshot for OCR">
+          <img id="preview" class="preview" alt="Player card screenshot for image recognition">
           <div class="toolbar">
             <label class="hint" for="ocr-layout" data-en="Screenshot type" data-zh="截图类型">Screenshot type</label>
             <select id="ocr-layout" class="button small" aria-label="Screenshot type"><option value="auto" data-en="Auto detect" data-zh="自动判断">Auto detect</option><option value="zh-report" data-en="大众评球 screenshot" data-zh="大众评球截图">大众评球 screenshot</option><option value="en-details" data-en="eFHUB screenshot" data-zh="eFHUB 截图">eFHUB screenshot</option><option value="ja-details" data-en="eFHUB screenshot (Japanese)" data-zh="eFHUB 日文截图">eFHUB screenshot (Japanese)</option><option value="full" data-en="Whole image" data-zh="整图识别">Whole image</option></select>
             <button class="button primary" id="run-ocr" type="button" disabled data-en="Recognize & fill" data-zh="识别并填入">Recognize & fill</button>
             <span class="status" id="ocr-status" role="status" aria-live="polite"></span>
           </div>
-          <details><summary id="ocr-details-summary">OCR text · paste text manually</summary><textarea id="ocr-text" placeholder="OCR text appears here. You can also paste card text and choose Extract fields."></textarea><button class="button small" id="parse-text" type="button" data-en="Extract fields" data-zh="从文字提取">Extract fields</button></details>
+          <details><summary id="ocr-details-summary">Recognition text · paste text manually</summary><textarea id="ocr-text" placeholder="Recognition text appears here. You can also paste card text and choose Extract fields."></textarea><button class="button small" id="parse-text" type="button" data-en="Extract fields" data-zh="从文字提取">Extract fields</button></details>
         </section>
 
         <section class="panel">
-          <div class="section-head"><h2 data-en="Card Details" data-zh="卡片信息">Card Details</h2><span class="hint" data-en="Review or edit OCR" data-zh="可校对或修改">Review or edit OCR</span></div>
+          <div class="section-head"><h2 data-en="Card Details" data-zh="卡片信息">Card Details</h2><span class="hint" data-en="Review or edit recognition" data-zh="可校对或修改识别结果">Review or edit recognition</span></div>
           <div class="identity-grid">
             <div class="field"><label for="card-name" data-en="Player / Card name" data-zh="球员 / 卡片名称">Player / Card name</label><input id="card-name" type="text" placeholder="e.g. Pelé · Epic"></div>
             <div class="field"><label for="height" data-en="Height (cm)" data-zh="身高（cm）">Height (cm)</label><input id="height" type="number" min="0" max="260" step="1" inputmode="numeric" placeholder="e.g. 180"></div>
@@ -182,7 +190,10 @@
         <div class="formula"><strong data-en="Scoring Rule" data-zh="计分规则">Scoring Rule</strong><br><span data-en="Each attribute uses its configured breakpoint. Values at or below it use that attribute's weight; values above it use the next tier's weight. The last tier defaults to 0 above its breakpoint." data-zh="每项属性使用配置文件中的收益拐点。拐点及以下按该属性权重计分；超过拐点的部分按下一档权重计分。最后一档默认在拐点以上计 0 分。">Each attribute uses its configured breakpoint. Values at or below it use that attribute's weight; values above it use the next tier's weight. The last tier defaults to 0 above its breakpoint.</span></div>
       </aside>
     </div>
-    <div class="footer"><span data-en="Static page · OCR and scoring run locally in your browser · Position: SS" data-zh="静态页面 · OCR 和评分在浏览器本地处理 · 当前评分位置：影锋">Static page · OCR and scoring run locally in your browser · Position: SS</span> · <span>v0.3.0</span> · <a href="../../CHANGELOG.md" data-en="Changelog" data-zh="更新日志">Changelog</a></div>
+    <div class="footer"><span data-en="Static page · Image recognition and scoring run in your browser · Position: SS" data-zh="静态页面 · 图片识别和评分在浏览器本地处理 · 当前评分位置：影锋">Static page · Image recognition and scoring run in your browser · Position: SS</span> · <span>v0.3.1</span> · <a href="../../CHANGELOG.md" data-en="Changelog" data-zh="更新日志">Changelog</a> · <span>Powered by PaddleOCR</span></div>
+    <div id="ocr-progress" class="ocr-progress" role="status" aria-live="polite" hidden>
+      <div class="ocr-progress-card"><span class="ocr-spinner" aria-hidden="true"></span><div><strong data-en="Recognizing image" data-zh="正在识别图片">Recognizing image</strong><p id="ocr-progress-message">Preparing image recognition…</p></div></div>
+    </div>
   </main>
 
   <script src="../../data/catalog.js"></script>
@@ -196,29 +207,29 @@
       let currentLang = browserLanguage.startsWith("ja") ? "ja" : browserLanguage.startsWith("zh") ? "zh" : "en";
       const japaneseUi = {
         "eFootball Card Rating": "eFootball 選手カード評価", "Player Card Rating": "選手カード評価ツール",
-        "Enter a Shadow Striker card and calculate its score using the current weights and breakpoints. OCR runs in your browser and can be reviewed before scoring.": "セカンドトップの選手カードを入力し、現在の重みと閾値で評価します。OCRはブラウザー内で実行され、採点前に確認・修正できます。",
-        "All positions": "全ポジション", "Shadow Striker · SS": "セカンドトップ · SS", "Screenshot OCR": "スクリーンショットOCR",
+        "Enter a Shadow Striker card and calculate its score using the current weights and breakpoints. Image recognition runs in your browser and can be reviewed before scoring.": "セカンドトップの選手カードを入力し、現在の重みと閾値で評価します。画像認識はブラウザー内で実行され、採点前に確認・修正できます。",
+        "All positions": "全ポジション", "Shadow Striker · SS": "セカンドトップ · SS", "Image recognition": "画像認識",
         "Language": "言語", "大众评球 screenshot": "大众评球のスクリーンショット", "eFHUB screenshot": "eFHUBのスクリーンショット", "eFHUB screenshot (Japanese)": "eFHUBのスクリーンショット（日本語）",
-        "Load on demand": "必要時に読み込み", "Choose a card image": "選手カード画像を選択", "Choose a screenshot layout. PaddleOCR loads its model on first use; your image is processed in this browser.": "スクリーンショット形式を選択してください。初回はPaddleOCRモデルを読み込みます。画像はこのブラウザー内で処理されます。",
-        "Choose image": "画像を選択", "Screenshot type": "スクリーンショット形式", "Auto detect": "自動判定", "Chinese · wide report": "中国語 · 横長レポート", "English · player details": "英語 · 選手詳細", "Japanese · player details": "日本語 · 選手詳細", "Whole image": "画像全体", "Recognize & fill": "OCRして入力",
-        "Extract fields": "テキストから抽出", "Review or edit OCR": "認識結果を確認・編集", "Card Details": "カード情報", "Player / Card name": "選手名 / カード名", "Height (cm)": "身長 (cm)", "Weak Foot Accuracy": "逆足精度", "Level 1–4": "レベル 1–4", "Select": "選択してください", "1 · Low": "1 · 低い", "2 · Medium": "2 · 普通", "3 · High": "3 · 高い", "4 · Very High": "4 · 最高",
+        "Load on demand": "必要時に読み込み", "Choose a card image": "選手カード画像を選択", "Choose a screenshot layout. Image recognition runs in your browser; first use may take a while to load.": "スクリーンショット形式を選択してください。画像認識はブラウザー内で実行されます。初回は読み込みに時間がかかる場合があります。",
+        "Choose image": "画像を選択", "Screenshot type": "スクリーンショット形式", "Auto detect": "自動判定", "Chinese · wide report": "中国語 · 横長レポート", "English · player details": "英語 · 選手詳細", "Japanese · player details": "日本語 · 選手詳細", "Whole image": "画像全体", "Recognize & fill": "画像認識して入力",
+        "Extract fields": "テキストから抽出", "Review or edit recognition": "認識結果を確認・編集", "Card Details": "カード情報", "Player / Card name": "選手名 / カード名", "Height (cm)": "身長 (cm)", "Weak Foot Accuracy": "逆足精度", "Level 1–4": "レベル 1–4", "Select": "選択してください", "1 · Low": "1 · 低い", "2 · Medium": "2 · 普通", "3 · High": "3 · 高い", "4 · Very High": "4 · 最高",
         "Leg Reach Diameter": "脚部カバー直径", "cm · Not scored yet": "cm · 採点対象外", "ST Skill Count": "Show Timeスキル数", "Auto-counted": "自動集計", "Base Attributes": "基本能力値", "Card values 0–120": "能力値 0–120", "ST Skills": "Show Timeスキル", "+1 point each": "1個につき+1点", "Shadow Striker Score": "セカンドトップ評価", "Total Score": "合計点", "Base Attribute Score": "基本能力値スコア", "Special Bonus Score": "特別加算スコア", "Copy Result": "結果をコピー", "Copied to clipboard.": "クリップボードにコピーしました。", "Copy failed. Select and copy the result text manually.": "コピーできませんでした。結果テキストを選択してコピーしてください。",
         "Weight per point": "能力値1点あたりの重み", "Breakpoint": "分岐点", "Above breakpoint": "分岐点を超えた後の重み", "Attribute Scores": "能力値ごとのスコア", "Player name": "選手名", "Player / Card name": "選手名 / カード名", "Rating": "評価", "Not provided": "未入力", "Special Bonus Score": "特別加算スコア",
         "Base attributes use weighted scoring. ST skills, weak-foot accuracy, and height add points directly. No 100-point cap.": "基本能力値は重み付けして計算します。Show Timeスキル、逆足精度、身長の点数を加算し、合計点に上限はありません。",
         "Calculate Score": "スコアを計算", "Clear": "クリア", "Scoring Rule": "採点ルール", "Each attribute uses its configured breakpoint. Values at or below it use that attribute's weight; values above it use the next tier's weight. The last tier defaults to 0 above its breakpoint.": "各能力値には設定済みの閾値を使います。閾値以下はその能力値の重み、超過分は次の段階の重みで計算します。最後の段階は、閾値を超えた分を既定で0点とします。",
-        "Static page · OCR and scoring run locally in your browser · Position: SS": "静的ページ · OCRと採点はブラウザー内で処理 · ポジション：SS", "Changelog": "更新履歴", "Tier weight": "段階の重み",
-        "Complete all base attributes and required extras": "基本能力値と必須項目をすべて入力してください", "Please complete": "入力してください", "Incomplete": "未入力項目があります", "Waiting for input": "入力待ち", "Scored": "採点済み", "Scores appear after all fields are complete": "必要な項目をすべて入力するとスコアが表示されます", "Image selected": "画像を選択しました", "Image ready. OCR loads when started.": "画像を読み込みました。実行するとOCRを開始します。", "Choose an image to start OCR.": "画像を選択してOCRを開始してください。", "No reliable fields found. Try a larger image, paste OCR text, or enter values manually.": "読み取れる項目が見つかりません。より大きく鮮明な画像を使うか、OCRテキストを貼り付けるか、手動で入力してください。", "OCR text · paste text manually": "OCRテキスト · 認識文を手動で貼り付ける", "OCR text appears here. You can also paste card text and choose Extract fields.": "認識結果がここに表示されます。カードのテキストを貼り付けて「テキストから抽出」もできます。", "Player card screenshot for OCR": "OCR用の選手カード画像", "e.g. Pelé · Epic": "例：Pelé · Epic", "e.g. 180": "例：180", "e.g. 167": "例：167", "Switch language": "言語を切り替え", "Switch to Chinese": "中国語に切り替え"
+        "Static page · Image recognition and scoring run in your browser · Position: SS": "静的ページ · 画像認識と採点はブラウザー内で処理 · ポジション：SS", "Changelog": "更新履歴", "Tier weight": "段階の重み",
+        "Complete all base attributes and required extras": "基本能力値と必須項目をすべて入力してください", "Please complete": "入力してください", "Incomplete": "未入力項目があります", "Waiting for input": "入力待ち", "Scored": "採点済み", "Scores appear after all fields are complete": "必要な項目をすべて入力するとスコアが表示されます", "Image selected": "画像を選択しました", "Image ready. Image recognition loads when started.": "画像を読み込みました。実行すると画像認識を開始します。", "Choose an image to start recognition.": "画像を選択して認識を開始してください。", "No reliable fields found. Try a larger image, paste recognition text, or enter values manually.": "読み取れる項目が見つかりません。より大きく鮮明な画像を使うか、認識テキストを貼り付けるか、手動で入力してください。", "Recognition text · paste text manually": "認識テキスト · 手動で貼り付け", "Recognition text appears here. You can also paste card text and choose Extract fields.": "認識結果がここに表示されます。カードのテキストを貼り付けて「テキストから抽出」もできます。", "Player card screenshot for image recognition": "画像認識する選手カード画像", "e.g. Pelé · Epic": "例：Pelé · Epic", "e.g. 180": "例：180", "e.g. 167": "例：167", "Switch language": "言語を切り替え", "Switch to Chinese": "中国語に切り替え"
       };
       Object.assign(japaneseUi, {
         "Tier 1": "第1段階", "Tier 2": "第2段階", "Tier 3": "第3段階", "Tier 4": "第4段階",
         "Shadow Striker": "セカンドトップ", "Attacking Awareness": "オフェンスセンス", "Ball Control": "ボールコントロール", "Dribbling": "ドリブル", "Tight Possession": "ボールキープ", "Low Pass": "グラウンダーパス", "Lofted Pass": "フライパス", "Finishing": "決定力", "Heading": "ヘディング", "Set Piece Taking": "プレースキック", "Curl": "カーブ", "Defensive Awareness": "ディフェンスセンス", "Tackling": "ボール奪取", "Aggression": "アグレッシブネス", "Defensive Engagement": "守備意識", "GK Awareness": "GKセンス", "GK Catching": "キャッチング", "GK Parrying": "クリアリング", "GK Reflexes": "コラプシング", "GK Reach": "ディフレクティング", "Speed": "スピード", "Acceleration": "瞬発力", "Kicking Power": "キック力", "Jumping": "ジャンプ", "Physical Contact": "フィジカルコンタクト", "Balance": "ボディコントロール", "Stamina": "スタミナ",
         "Phenomenal Finishing": "フェノミナルフィニッシュ", "Snap Strike": "スナップストライク", "Phenomenal Pass": "フェノミナルパス", "Visionary Pass": "ビジョナリーパス", "Game-Changing Pass": "ゲームチェンジパス", "Edged Crossing": "エッジクロス", "Blitz Curler": "ブリッツカーブ", "Low Screamer": "ロースクリーマー", "Momentum Dribbling": "モメンタムドリブル", "Magnetic Feet": "マグネットフィート", "Acceleration Burst": "アクセルバースト", "Bullet Header": "バレットヘッド", "Aerial Fort": "エアリアルフォート", "Fortress": "フォートレス", "Long-Reach Tackle": "ロングリーチタックル", "Shadow Hunt": "シャドウハント", "Power Tackle": "パワータックル", "Attack Trigger": "アタックトリガー", "Willpower": "ウィルパワー", "GK Directing Defence": "GKディレクティングディフェンス", "GK Spirit Roar": "GKスピリットロア", "Surgical Assist": "サージカルアシスト", "Defensive Stalwart": "ディフェンシブストールウォート", "Attacking Surge": "アタッキングサージ", "Tap Trick": "タップトリック",
-        "Chinese report": "中国語レポート", "English details": "英語の選手詳細", "Japanese details": "日本語の選手詳細", "Card height": "カード記載の身長", "Stat value boxes": "能力値欄（強化値を除外）", "Player details": "選手情報", "Attacking stats": "攻撃能力", "Defensive stats": "守備能力", "Physical stats": "フィジカル能力", "Weak foot": "逆足", "Weak foot and height": "逆足と身長", "Leg reach": "脚部カバー直径", "Skills": "スキル"
+        "Chinese report": "中国語レポート", "English details": "英語の選手詳細", "Japanese details": "日本語の選手詳細", "Card height": "カード記載の身長", "Stat value boxes": "能力値欄（強化値を除外）", "Player details": "選手情報", "Attacking stats": "攻撃能力", "Defensive stats": "守備能力", "Physical stats": "フィジカル能力", "Weak foot": "逆足", "Weak Foot Accuracy": "逆足精度", "Leg reach": "脚部カバー直径", "Skills": "スキル"
       });
       Object.assign(japaneseUi, {
-        "PaddleOCR needs an HTTP(S) page. Run start-local-server.bat, then open http://127.0.0.1:8000/.": "PaddleOCRを使うにはHTTP(S)ページが必要です。start-local-server.batを実行し、http://127.0.0.1:8000/ を開いてください。",
-        "PaddleOCR: reading card height…": "PaddleOCR：カード記載の身長を読み取り中…", "PaddleOCR: reading stat value boxes…": "PaddleOCR：能力値欄を読み取り中…",
-        "Checking screenshot layout…": "スクリーンショット形式を判定中…", "Loading PaddleOCR model and browser runtime. First use may take a while…": "PaddleOCRモデルとブラウザー実行環境を読み込み中です。初回は時間がかかる場合があります…", "unknown error": "不明なエラー", "Height": "身長", "pts": "点", "Player positions": "ポジション一覧", "Base Attribute Subtotal": "基本能力値の小計", "Total": "合計"
+        "Image recognition needs an HTTP(S) page. Run start-local-server.bat, then open http://127.0.0.1:8000/.": "画像認識にはHTTP(S)ページが必要です。start-local-server.batを実行し、http://127.0.0.1:8000/ を開いてください。",
+        "Image recognition: reading card height…": "画像認識：カード記載の身長を読み取り中…", "Image recognition: reading stat value boxes…": "画像認識：能力値欄を読み取り中…",
+        "Checking screenshot layout…": "スクリーンショット形式を判定中…", "Preparing image recognition. First use may take a while…": "画像認識を準備中です。初回は時間がかかる場合があります…", "Recognizing image": "画像を認識中", "unknown error": "不明なエラー", "Height": "身長", "pts": "点", "Player positions": "ポジション一覧", "Base Attribute Subtotal": "基本能力値の小計", "Total": "合計"
       });
       function configFailure(en, zh, ja = japaneseUi[en] || en) {
         const message = currentLang === "ja" ? ja : currentLang === "zh" ? zh : en;
@@ -256,7 +267,7 @@
       }
       for (const range of [config.inputRanges.heightCm, config.inputRanges.legReachCm, config.recognitionRanges.heightCm, config.recognitionRanges.legReachCm]) {
         if (!Number.isFinite(range.min) || !Number.isFinite(range.max) || range.min > range.max) {
-          configFailure("Invalid input or OCR range in positions/ss/config.js.", "positions/ss/config.js 中的输入范围或 OCR 范围无效。");
+          configFailure("Invalid input or image-recognition range in positions/ss/config.js.", "positions/ss/config.js 中的输入范围或图片识别范围无效。");
         }
       }
       const $ = (id) => document.getElementById(id);
@@ -268,11 +279,11 @@
         if (skill) return skill.label.ja;
         const countStatus = en.match(/^Filled (\d+) numeric fields and found (\d+) ST skills\. Review all values\.$/);
         if (countStatus) return `数値項目を${countStatus[1]}件入力し、Show Timeスキルを${countStatus[2]}個検出しました。すべて確認してください。`;
-        const statStatus = en.match(/^PaddleOCR \((.+)\) read (\d+)\/16 target stat values\.$/);
-        if (statStatus) return `PaddleOCR（${statStatus[1]}）で対象能力値を16項目中${statStatus[2]}項目読み取りました。`;
-        const regionStatus = en.match(/^PaddleOCR: reading region (\d+)\/(\d+)…$/);
-        if (regionStatus) return `PaddleOCR：領域${regionStatus[1]} / ${regionStatus[2]}を認識中…`;
-        if (en.startsWith("PaddleOCR failed: ")) return `PaddleOCRに失敗しました：${en.slice("PaddleOCR failed: ".length)}`;
+        const statStatus = en.match(/^Image recognition \((.+)\) read (\d+)\/16 target stat values\.$/);
+        if (statStatus) return `画像認識（${statStatus[1]}）で対象能力値を16項目中${statStatus[2]}項目読み取りました。`;
+        const regionStatus = en.match(/^Image recognition: reading region (\d+)\/(\d+)…$/);
+        if (regionStatus) return `画像認識：領域${regionStatus[1]} / ${regionStatus[2]}を認識中…`;
+        if (en.startsWith("Image recognition failed: ")) return `画像認識に失敗しました：${en.slice("Image recognition failed: ".length)}`;
         if (en.startsWith("Card values ")) return `能力値 ${en.slice("Card values ".length)}`;
         if (en.startsWith("ST Skills (")) return en.replace("ST Skills", "Show Timeスキル");
         if (en.startsWith("Weak Foot Accuracy (")) return en.replace("Weak Foot Accuracy", "逆足精度");
@@ -391,6 +402,7 @@
       function setOcrStatus(en, zh, className = "status") {
         status.className = className;
         status.textContent = tr(en, zh);
+        $("ocr-progress-message").textContent = tr(en, zh);
       }
 
       function compute() {
@@ -538,7 +550,7 @@
         preview.src = URL.createObjectURL(selectedFile);
         preview.style.display = "block";
         runButton.disabled = false;
-        setOcrStatus("Image ready. OCR loads when started.", "图片已选好，点击后加载 OCR。");
+        setOcrStatus("Image ready. Image recognition loads when started.", "图片已选好，点击后加载图片识别。");
       });
 
       function norm(s) { return s.toLowerCase().replace(/[\s\-–—_·・:：*＊★☆]/g, "").replace(/[|丨]/g, "1"); }
@@ -619,9 +631,10 @@
         if (heightMatch && Number(heightMatch[1]) >= config.recognitionRanges.heightCm.min && Number(heightMatch[1]) <= config.recognitionRanges.heightCm.max) { $("height").value = heightMatch[1]; parsed++; }
         const reachMatch = normalized.match(/(?:伸腿覆盖直径|脚部カバー直径|Leg\s*(?:Reach\s*Diameter|Coverage\s*Radius))[^0-9]{0,20}(\d{2,3})\s*(?:cm|厘米)?/i);
         if (reachMatch && Number(reachMatch[1]) >= config.recognitionRanges.legReachCm.min && Number(reachMatch[1]) <= config.recognitionRanges.legReachCm.max) $("leg-reach").value = reachMatch[1];
-        const footText = normalized.toLowerCase();
-        const footLabel = /weak\s*foot\s*accuracy|非惯用脚精度|弱脚精度|逆足精度/i.exec(footText);
-        const footLine = footLabel ? footText.slice(Math.max(0, footLabel.index - 20), footLabel.index + 140) : "";
+        const footSection = normalized.match(/---\s*(?:Weak\s*Foot\s*Accuracy|非惯用脚精度|弱脚精度|逆足精度)\s*---([\s\S]*?)(?=\n---|$)/i);
+        const footText = (footSection ? footSection[1] : normalized).toLowerCase();
+        const footLabel = /weak\s*foot\s*accuracy|非惯用脚精度|弱脚精度|逆足精度/i.exec(footSection ? footSection[0] : footText);
+        const footLine = footSection ? footText : footLabel ? footText.slice(Math.max(0, footLabel.index - 20), footLabel.index + 140) : "";
         let foot = null;
         if (/非常高|非常に高|とても高|very\s*high|最高/.test(footLine)) foot = 4;
         else if (/\bhigh\b|高い|高/.test(footLine)) foot = 3;
@@ -634,7 +647,10 @@
         if (foot) { $("weak-foot").value = String(foot); parsed++; }
         const nameSection = normalized.match(/---\s*(?:player name|球员姓名|選手名)\s*---([\s\S]*?)(?=\n---|$)/i);
         if (nameSection) {
-          const nameLine = nameSection[1].split("\n").map(line => line.trim()).find(Boolean) || "";
+          const nameCandidates = nameSection[1].split("\n").map(line => line.trim()).filter(Boolean);
+          const nameLine = layout === "zh-report"
+            ? nameCandidates.sort((a, b) => (b.match(/[\u3400-\u9fff]/g) || []).length - (a.match(/[\u3400-\u9fff]/g) || []).length)[0] || ""
+            : nameCandidates[0] || "";
           const playerName = nameLine.replace(/^(?:player\s+name|球员姓名|選手名)\s*[:：-]?\s*/i, "").replace(/[•*＊★☆]/g, "").replace(/\s+/g, " ").trim();
           if (playerName.length > 0 && playerName.length <= 48 && /[\p{L}\u3400-\u9fff]/u.test(playerName)) $("card-name").value = playerName;
         }
@@ -654,7 +670,7 @@
         }
         updateSkillCount();
         if (parsed === 0 && detectedSkills === 0) {
-          setOcrStatus("No reliable fields found. Try a larger image, paste OCR text, or enter values manually.", "未能可靠识别字段。请尝试更清晰的图片、粘贴文字或手动填写。", "status error");
+          setOcrStatus("No reliable fields found. Try a larger image, paste recognition text, or enter values manually.", "未能可靠识别字段。请尝试更清晰的图片、粘贴识别文字或手动填写。", "status error");
         } else {
           setOcrStatus(`Filled ${parsed} numeric fields and found ${detectedSkills} ST skills. Review all values.`, `已填入 ${parsed} 个数值字段，发现 ${detectedSkills} 个 ST 技能，请核对。`, "status ok");
         }
@@ -761,8 +777,8 @@
         if (paddleOcrInstances.has(language)) return paddleOcrInstances.get(language);
         if (location.protocol !== "http:" && location.protocol !== "https:") {
           throw new Error(tr(
-            "PaddleOCR needs an HTTP(S) page. Run start-local-server.bat, then open http://127.0.0.1:8000/.",
-            "PaddleOCR 需要通过 HTTP(S) 打开。请运行 start-local-server.bat，然后访问 http://127.0.0.1:8000/。"
+            "Image recognition needs an HTTP(S) page. Run start-local-server.bat, then open http://127.0.0.1:8000/.",
+            "图片识别需要通过 HTTP(S) 打开。请运行 start-local-server.bat，然后访问 http://127.0.0.1:8000/。"
           ));
         }
         if (!paddleOcrModulePromise) {
@@ -785,8 +801,8 @@
             const [result] = await ocr.predict(file);
             const ratio = bitmap.width / bitmap.height;
             const nameRegion = ratio > 1.45
-              ? { x: 0.04, y: 0.50, w: 0.17, h: 0.075 }
-              : { x: 0.02, y: 0.012, w: 0.30, h: 0.06 };
+              ? { x: 0.052, y: 0.517, w: 0.18, h: 0.052 }
+              : { x: 0.02, y: 0.012, w: 0.32, h: 0.032 };
             const nameCrop = makeOcrCrop(bitmap, nameRegion);
             const [nameResult] = await ocr.predict(nameCrop);
             return [
@@ -797,7 +813,7 @@
         }
         const nameLabel = tr("Player name", "球员姓名");
         const regions = layout === "zh-report" ? [
-          { label: nameLabel, x: 0.04, y: 0.50, w: 0.17, h: 0.075 },
+          { label: nameLabel, x: 0.052, y: 0.517, w: 0.18, h: 0.052 },
           { label: tr("Player details", "球员信息"), x: 0.36, y: 0.11, w: 0.24, h: 0.105 },
           { label: tr("Attacking stats", "进攻属性"), x: 0.19, y: 0.27, w: 0.275, h: 0.405 },
           { label: tr("Defensive stats", "防守属性"), x: 0.46, y: 0.27, w: 0.275, h: 0.405 },
@@ -806,29 +822,29 @@
           { label: tr("Leg reach", "伸腿覆盖直径"), x: 0.425, y: 0.68, w: 0.25, h: 0.30 },
           { label: tr("Skills", "技能"), x: 0.68, y: 0.68, w: 0.315, h: 0.30 }
         ] : [
-          { label: nameLabel, x: 0.02, y: 0.012, w: 0.26, h: 0.052 },
+          { label: nameLabel, x: 0.02, y: 0.012, w: 0.32, h: 0.032 },
           { label: tr("Player details", "球员信息"), x: 0.02, y: 0.01, w: 0.63, h: 0.24 },
           { label: tr("Attacking stats", "进攻属性"), x: 0.02, y: 0.34, w: 0.325, h: 0.43 },
           { label: tr("Defensive stats", "防守属性"), x: 0.345, y: 0.34, w: 0.33, h: 0.43 },
           { label: tr("Physical stats", "身体属性"), x: 0.675, y: 0.34, w: 0.325, h: 0.31 },
-          { label: tr("Weak foot and height", "非惯用脚和身高"), x: 0.22, y: 0.055, w: 0.46, h: 0.20 },
+          { label: tr("Weak Foot Accuracy", "非惯用脚精度"), x: 0.48, y: 0.078, w: 0.24, h: 0.082 },
           { label: tr("Leg reach", "伸腿覆盖直径"), x: 0.67, y: 0.72, w: 0.325, h: 0.11 },
           { label: tr("Skills", "技能"), x: 0.02, y: 0.90, w: 0.88, h: 0.095 }
         ];
         const results = [];
         try {
           if (layout === "zh-report") {
-            setOcrStatus("PaddleOCR: reading card height…", "PaddleOCR：正在读取卡面身高…");
+            setOcrStatus("Image recognition: reading card height…", "图片识别：正在读取卡面身高…");
             const heightLine = await recognizePaddleChineseHeight(ocr, bitmap);
             if (heightLine) results.push({ label: tr("Card height", "卡面身高"), text: heightLine });
           }
           if (layout === "zh-report" || layout === "en-details" || layout === "ja-details") {
-            setOcrStatus("PaddleOCR: reading stat value boxes…", "PaddleOCR：正在单独读取属性数值框…");
+            setOcrStatus("Image recognition: reading stat value boxes…", "图片识别：正在单独读取属性数值框…");
             const statLines = await recognizePaddleValueColumns(ocr, bitmap, layout);
             results.push({ label: tr("Stat value boxes", "属性数值框（已忽略加点）"), text: statLines.join("\n") });
           }
           for (let i = 0; i < regions.length; i++) {
-            setOcrStatus(`PaddleOCR: reading region ${i + 1}/${regions.length}…`, `PaddleOCR：正在识别分区 ${i + 1}/${regions.length}…`);
+            setOcrStatus(`Image recognition: reading region ${i + 1}/${regions.length}…`, `图片识别：正在识别分区 ${i + 1}/${regions.length}…`);
             const canvas = makeOcrCrop(bitmap, regions[i]);
             const [result] = await ocr.predict(canvas);
             let alternateItems = [];
@@ -839,14 +855,35 @@
               const [alternateResult] = await ocr.predict(alternateCrop);
               alternateItems = alternateResult?.items || [];
             }
-            const items = [...(result?.items || []), ...alternateItems].map(item => {
+            const primaryItems = result?.items || [];
+            const confidence = list => {
+              const values = list.map(item => Number(item.score ?? item.confidence)).filter(Number.isFinite);
+              return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : -1;
+            };
+            const isNameRegion = regions[i].label === nameLabel;
+            // The color retry often repeats the same name. Use the stronger whole pass
+            // (or the first pass when neither exposes confidence) instead of appending both.
+            const sourceItems = isNameRegion
+              ? (alternateItems.length && confidence(alternateItems) > confidence(primaryItems) ? alternateItems : primaryItems)
+              : [...primaryItems, ...alternateItems];
+            const items = sourceItems.map(item => {
               const poly = item.poly || [];
               return {
                 text: String(item.text || "").trim(),
+                confidence: Number(item.score ?? item.confidence) || 0,
                 x: poly.length ? poly.reduce((sum, point) => sum + point[0], 0) / poly.length : 0,
                 y: poly.length ? poly.reduce((sum, point) => sum + point[1], 0) / poly.length : 0
               };
             }).filter(item => item.text).sort((a, b) => a.y - b.y || a.x - b.x);
+            if (isNameRegion) {
+              const uniqueNames = new Map();
+              for (const item of items) {
+                const key = item.text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+                const old = uniqueNames.get(key);
+                if (!old || item.confidence > old.confidence) uniqueNames.set(key, item);
+              }
+              items.splice(0, items.length, ...uniqueNames.values());
+            }
             const lines = [];
             const lineTolerance = canvas.height * 0.018;
             for (const item of items) {
@@ -871,12 +908,13 @@
       runButton.addEventListener("click", async () => {
         if (!selectedFile) return;
         runButton.disabled = true;
+        $("ocr-progress").hidden = false;
         setOcrStatus("Checking screenshot layout…", "正在判断截图布局…");
         try {
           const bitmap = await createImageBitmap(selectedFile);
           const layout = chooseOcrLayout(bitmap);
           bitmap.close?.();
-          setOcrStatus("Loading PaddleOCR model and browser runtime. First use may take a while…", "正在加载 PaddleOCR 模型和浏览器运行时，首次使用可能需要较长时间…");
+          setOcrStatus("Preparing image recognition. First use may take a while…", "正在准备图片识别，首次使用可能需要较长时间…");
           const language = layout === "en-details" ? "en" : layout === "ja-details" ? "japan" : layout === "full" && currentLang === "en" ? "en" : layout === "full" && currentLang === "ja" ? "japan" : "ch";
           const ocr = await getPaddleOcr(language);
           const results = await recognizeImagePaddle(ocr, selectedFile, layout);
@@ -886,13 +924,13 @@
           if (layout === "en-details" || layout === "ja-details" || layout === "zh-report") {
             const statCount = attributes.filter(attribute => findNumberAfterLabel(combined, [attribute.label.en, attribute.label.zh, attribute.label.ja, ...attribute.aliases]) !== null).length;
             const layoutName = layout === "zh-report" ? tr("大众评球 screenshot", "大众评球截图") : layout === "ja-details" ? tr("eFHUB screenshot (Japanese)", "eFHUB 日文截图") : tr("eFHUB screenshot", "eFHUB 截图");
-            setOcrStatus(`PaddleOCR (${layoutName}) read ${statCount}/16 target stat values.`, `PaddleOCR（${layoutName}）从数值框读取到 ${statCount}/16 项关键属性。`, statCount === 16 ? "status ok" : "status");
+            setOcrStatus(`Image recognition (${layoutName}) read ${statCount}/16 target stat values.`, `图片识别（${layoutName}）从数值框读取到 ${statCount}/16 项关键属性。`, statCount === 16 ? "status ok" : "status");
           }
         } catch (error) {
           console.error("OCR failed", error);
           const message = error?.message || tr("unknown error", "未知错误");
-          setOcrStatus(`PaddleOCR failed: ${message}`, `PaddleOCR 失败：${message}`, "status error");
-        } finally { runButton.disabled = false; }
+          setOcrStatus(`Image recognition failed: ${message}`, `图片识别失败：${message}`, "status error");
+        } finally { runButton.disabled = false; $("ocr-progress").hidden = true; }
       });
 
       function applyLanguage(lang) {
@@ -905,12 +943,12 @@
         $("language-select").value = lang;
         $("language-select").setAttribute("aria-label", lang === "ja" ? "言語" : lang === "zh" ? "语言" : "Language");
         $("ocr-layout").setAttribute("aria-label", tr("Screenshot type", "截图类型"));
-        $("preview").alt = tr("Player card screenshot for OCR", "待识别的球员卡截图");
+        $("preview").alt = tr("Player card screenshot for image recognition", "待进行图片识别的球员卡截图");
         $("card-name").placeholder = tr("e.g. Pelé · Epic", "例如：贝利 · Epic");
         $("height").placeholder = tr("e.g. 180", "例如 180");
         $("leg-reach").placeholder = tr("e.g. 167", "例如 167");
-        $("ocr-text").placeholder = tr("OCR text appears here. You can also paste card text and choose Extract fields.", "识别结果会显示在这里，也可以粘贴卡片文字后点“从文字提取”。");
-        $("ocr-details-summary").textContent = tr("OCR text · paste text manually", "查看 OCR 原文 · 手动粘贴识别文字");
+        $("ocr-text").placeholder = tr("Recognition text appears here. You can also paste card text and choose Extract fields.", "识别结果会显示在这里，也可以粘贴卡片文字后点“从文字提取”。");
+        $("ocr-details-summary").textContent = tr("Recognition text · paste text manually", "查看识别原文 · 手动粘贴识别文字");
         $("stat-range-hint").textContent = tr(`Card values ${statMin}–${statMax}`, `卡面值 ${statMin}–${statMax}`);
 
         [...fieldRoot.children].forEach((group, index) => {
@@ -927,9 +965,9 @@
         });
         if (selectedFile) {
           $("file-name").textContent = `${selectedFile.name} · ${tr("Image selected", "已选择图片")}`;
-          setOcrStatus("Image ready. OCR loads when started.", "图片已选好，点击后加载 OCR。");
+          setOcrStatus("Image ready. Image recognition loads when started.", "图片已选好，点击后加载图片识别。");
         } else {
-          setOcrStatus("Choose an image to start OCR.", "选择图片后启动 OCR。");
+          setOcrStatus("Choose an image to start recognition.", "选择图片后启动图片识别。");
         }
         if (hasCalculated) compute();
         else {

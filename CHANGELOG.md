@@ -10,6 +10,19 @@ No unreleased changes yet.
 
 目前没有尚未发布的改动。
 
+## [0.3.1] - 2027-01-01
+
+### Improved / 改进
+
+- Replaced the visible language label with a globe icon beside the language dropdown on all pages.
+- Changed the calculator's user-facing OCR wording to “Image recognition” / “图片识别”, added a clear progress overlay, and credited PaddleOCR in the calculator footer.
+- Tightened Chinese and eFHUB player-name crops, removed duplicate results from retry passes, and selected the strongest Chinese-name candidate in the Chinese report.
+- Gave English and Japanese eFHUB screenshots a dedicated Weak Foot Accuracy crop so the neighboring Weak Foot Usage value is not used.
+- 用地球图标替代所有页面语言下拉框旁的“语言”文字标签。
+- 将计算器中用户可见的 OCR 文案改为“图片识别”，增加醒目的进度提示，并在计算器页脚标注 PaddleOCR。
+- 收紧中文和 eFHUB 球员名的识别区域，避免重试结果重复；中文截图从候选行中优先选取中文字符最多的姓名。
+- 为英文和日文 eFHUB 截图单独裁剪非惯用脚精度区域，避免读到旁边的非惯用脚频度。
+
 ## [0.3.0] - 2027-01-01
 
 ### Added / 新增
