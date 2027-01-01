@@ -401,7 +401,7 @@
         }
         return false;
       }
-      function parseOCR(text) {
+      function parseOCR(text, layout = $("ocr-layout").value) {
         const normalized = text.replace(/\r/g, "\n");
         let parsed = 0;
         $("weak-foot").value = "";
@@ -410,7 +410,13 @@
           const value = findNumberAfterLabel(normalized, [a.en, ...a.aliases]);
           if (value !== null) { $("stat-" + a.id).value = value; parsed++; }
         }
-        const heightMatch = normalized.match(/(?:身高|Height)[^0-9]{0,16}(\d{3})\s*(?:cm|厘米)?/i) || normalized.match(/(\d{3})\s*(?:cm|厘米)/i);
+        // Do not treat the body-model field "Leg Length Based Height / 腿长等效身高" as card height.
+        const heightSource = normalized.replace(/(?:腿长等效身高|Leg\s*Length\s*Based\s*Height)[^\n]*/gi, "");
+        const heightMatch = layout === "zh-report"
+          ? heightSource.match(/(?:\bHeight\b|身高)[^0-9]{0,16}(\d{3})\s*(?:cm|厘米)?/i)
+            || heightSource.match(/(?:\d{1,2}\s*岁|年龄[^0-9]{0,8}\d{1,2})[^0-9]{0,20}(\d{3})\s*(?:cm|厘米)/i)
+          : heightSource.match(/(?:\bHeight\b|身高)[^0-9]{0,16}(\d{3})\s*(?:cm|厘米)?/i)
+            || heightSource.match(/(\d{3})\s*(?:cm|厘米)/i);
         if (heightMatch && Number(heightMatch[1]) >= 130 && Number(heightMatch[1]) <= 230) { $("height").value = heightMatch[1]; parsed++; }
         const reachMatch = normalized.match(/(?:伸腿覆盖直径|Leg\s*(?:Reach\s*Diameter|Coverage\s*Radius))[^0-9]{0,20}(\d{2,3})\s*(?:cm|厘米)?/i);
         if (reachMatch && Number(reachMatch[1]) >= 80 && Number(reachMatch[1]) <= 250) $("leg-reach").value = reachMatch[1];
@@ -444,7 +450,7 @@
           setOcrStatus(`Filled ${parsed} numeric fields and found ${detectedSkills} ST skills. Review all values.`, `已填入 ${parsed} 个数值字段，发现 ${detectedSkills} 个 ST 技能，请核对。`, "status ok");
         }
       }
-      $("parse-text").addEventListener("click", () => parseOCR($("ocr-text").value));
+      $("parse-text").addEventListener("click", () => parseOCR($("ocr-text").value, $("ocr-layout").value));
 
       function makeOcrCrop(bitmap, region) {
         const sx = Math.round(bitmap.width * region.x);
@@ -513,6 +519,17 @@
         }
         return statLines;
       }
+      async function recognizePaddleChineseHeight(ocr, bitmap) {
+        // In the Chinese wide report, card height is the value between age and weight.
+        // This tight crop excludes both of those neighbors and the body-model section below.
+        const crop = makeOcrCrop(bitmap, { x: 0.402, y: 0.145, w: 0.041, h: 0.04 });
+        const [result] = await ocr.predict(crop);
+        const values = (result?.items || [])
+          .flatMap(item => String(item.text || "").match(/\d{3}/g) || [])
+          .map(Number)
+          .filter(value => value >= 130 && value <= 230);
+        return values.length ? `Height ${values[0]} cm` : "";
+      }
       function chooseOcrLayout(bitmap) {
         const chosen = $("ocr-layout").value;
         if (chosen !== "auto") return chosen;
@@ -567,6 +584,11 @@
         ];
         const results = [];
         try {
+          if (layout === "zh-report") {
+            setOcrStatus("PaddleOCR: reading card height…", "PaddleOCR：正在读取卡面身高…");
+            const heightLine = await recognizePaddleChineseHeight(ocr, bitmap);
+            if (heightLine) results.push({ label: tr("Card height", "卡面身高"), text: heightLine });
+          }
           if (layout === "zh-report" || layout === "en-details") {
             setOcrStatus("PaddleOCR: reading stat value boxes…", "PaddleOCR：正在单独读取属性数值框…");
             const statLines = await recognizePaddleValueColumns(ocr, bitmap, layout);
@@ -615,7 +637,7 @@
           const results = await recognizeImagePaddle(ocr, selectedFile, layout);
           const combined = results.map(r => `--- ${r.label} ---\n${r.text}`).join("\n\n");
           $("ocr-text").value = combined;
-          parseOCR(combined);
+          parseOCR(combined, layout);
           if (layout === "en-details" || layout === "zh-report") {
             const statCount = attributes.filter(attribute => findNumberAfterLabel(combined, [attribute.en, ...attribute.aliases]) !== null).length;
             const layoutName = layout === "zh-report" ? tr("Chinese report", "中文报告") : tr("English details", "英文详情");

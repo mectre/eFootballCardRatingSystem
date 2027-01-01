@@ -10,6 +10,11 @@ Changes that have not been included in a release will be listed here.
 
 尚未纳入正式版本的改动会记录在这里。
 
+### Fixed / 修复
+
+- Fixed Chinese screenshot height extraction to read the card height beside age and ignore the lower body-model leg-length-based-height field.
+- 修复中文截图身高识别：从年龄旁读取卡面身高，忽略下方球员模型中的腿长等效身高。
+
 ## [0.1.0] - 2027-01-01
 
 First public beta of the static card rating app.
