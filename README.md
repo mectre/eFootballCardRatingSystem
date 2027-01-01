@@ -2,7 +2,7 @@
 
 **Current version: 0.1.0 (public beta)**
 
-[Open the app](https://mectre.github.io/eFootballCardRatingSystem/) · [GitHub Releases](https://github.com/mectre/eFootballCardRatingSystem/releases) · [Changelog](CHANGELOG.md)
+[Open the app](https://mectre.github.io/eFootballCardRatingSystem/) · [Changelog](CHANGELOG.md)
 
 An in-browser tool for rating eFootball player cards by position. The score belongs to a specific card: different cards for the same player can have different attributes, skills, and scores.
 
@@ -19,7 +19,7 @@ PaddleOCR needs an HTTP(S) page. On GitHub Pages it is ready to use. For local d
 
 ## Versioning and updates
 
-The project uses Semantic Versioning. While it is in beta, versions use `0.y.z`; the current release is `0.1.0`. Each release has a matching Git tag and a dated section in [CHANGELOG.md](CHANGELOG.md). New work goes under `Unreleased` until it is published.
+The project uses Semantic Versioning. While it is in beta, versions use `0.y.z`; the current version is `0.1.0`. Updates are recorded in [CHANGELOG.md](CHANGELOG.md) and the Git commit history. A Git tag can mark a particular version; a GitHub Release page is optional. New work goes under `Unreleased` until it is included in a version.
 
 ## Project structure
 
