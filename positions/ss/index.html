@@ -115,14 +115,16 @@
           <div class="section-head"><h2 id="ocr-title" data-en="Screenshot OCR" data-zh="截图识别">Screenshot OCR</h2><span class="hint" data-en="Load on demand" data-zh="按需加载">Load on demand</span></div>
           <div class="upload">
             <div class="upload-icon" aria-hidden="true">↥</div>
-            <div class="upload-copy"><strong id="file-name" data-en="Choose a card image" data-zh="选择球员卡截图">Choose a card image</strong><span data-en="Whole-image OCR is available. Wide stat reports are split into enlarged regions. Images are processed locally in your browser." data-zh="支持整图识别；横版属性报告会自动分区放大。图片在浏览器本地处理。">Whole-image OCR is available. Wide stat reports are split into enlarged regions. Images are processed locally in your browser.</span></div>
+            <div class="upload-copy"><strong id="file-name" data-en="Choose a card image" data-zh="选择球员卡截图">Choose a card image</strong><span data-en="Choose a screenshot layout and OCR engine. PaddleOCR loads its model on first use; your image is processed in this browser." data-zh="选择截图布局和识别引擎。PaddleOCR 首次使用会加载模型；图片在本浏览器本地识别。">Choose a screenshot layout and OCR engine. PaddleOCR loads its model on first use; your image is processed in this browser.</span></div>
             <input id="image-file" type="file" accept="image/*" hidden>
             <button class="button" id="choose-image" type="button" data-en="Choose image" data-zh="选图片">Choose image</button>
           </div>
           <img id="preview" class="preview" alt="Player card screenshot for OCR">
           <div class="toolbar">
-            <label class="hint" for="ocr-layout" data-en="Layout" data-zh="布局">Layout</label>
-            <select id="ocr-layout" class="button small" aria-label="Image layout"><option value="smart" data-en="Split wide report" data-zh="横版报告分区">Split wide report</option><option value="full" data-en="Whole image" data-zh="整图识别">Whole image</option></select>
+            <label class="hint" for="ocr-layout" data-en="Screenshot type" data-zh="截图类型">Screenshot type</label>
+            <select id="ocr-layout" class="button small" aria-label="Screenshot type"><option value="auto" data-en="Auto detect" data-zh="自动判断">Auto detect</option><option value="zh-report" data-en="Chinese · wide report" data-zh="中文 · 横版报告">Chinese · wide report</option><option value="en-details" data-en="English · player details" data-zh="英文 · 球员详情">English · player details</option><option value="full" data-en="Whole image" data-zh="整图识别">Whole image</option></select>
+            <label class="hint" for="ocr-engine" data-en="OCR engine" data-zh="识别引擎">OCR engine</label>
+            <select id="ocr-engine" class="button small" aria-label="OCR engine"><option value="paddle" data-en="PaddleOCR · try" data-zh="PaddleOCR · 试用">PaddleOCR · try</option><option value="tesseract" data-en="Tesseract · fallback" data-zh="Tesseract · 备用">Tesseract · fallback</option></select>
             <button class="button primary" id="run-ocr" type="button" disabled data-en="Recognize & fill" data-zh="识别并填入">Recognize & fill</button>
             <span class="status" id="ocr-status" role="status" aria-live="polite"></span>
           </div>
@@ -324,6 +326,8 @@
       const runButton = $("run-ocr");
       const status = $("ocr-status");
       let selectedFile = null;
+      const paddleOcrInstances = new Map();
+      let paddleOcrModulePromise = null;
       $("choose-image").addEventListener("click", () => fileInput.click());
       fileInput.addEventListener("change", () => {
         selectedFile = fileInput.files?.[0] || null;
@@ -383,7 +387,7 @@
         }
         const heightMatch = normalized.match(/(?:身高|Height)[^0-9]{0,16}(\d{3})\s*(?:cm|厘米)?/i) || normalized.match(/(\d{3})\s*(?:cm|厘米)/i);
         if (heightMatch && Number(heightMatch[1]) >= 130 && Number(heightMatch[1]) <= 230) { $("height").value = heightMatch[1]; parsed++; }
-        const reachMatch = normalized.match(/(?:伸腿覆盖直径|Leg\s*Reach\s*Diameter)[^0-9]{0,20}(\d{2,3})\s*(?:cm|厘米)?/i);
+        const reachMatch = normalized.match(/(?:伸腿覆盖直径|Leg\s*(?:Reach\s*Diameter|Coverage\s*Radius))[^0-9]{0,20}(\d{2,3})\s*(?:cm|厘米)?/i);
         if (reachMatch && Number(reachMatch[1]) >= 80 && Number(reachMatch[1]) <= 250) $("leg-reach").value = reachMatch[1];
         const footText = normalized.toLowerCase();
         const footLines = footText.split(/\n+/);
@@ -428,24 +432,154 @@
         ctx.filter = "none";
         return canvas;
       }
-      async function recognizeImage(worker, file) {
-        const bitmap = await createImageBitmap(file);
+      function chooseOcrLayout(bitmap) {
+        const chosen = $("ocr-layout").value;
+        if (chosen !== "auto") return chosen;
         const ratio = bitmap.width / bitmap.height;
-        const reportLike = $("ocr-layout").value === "smart" && ratio > 1.62 && ratio < 1.98;
-        if (!reportLike) {
+        return ratio > 1.45 ? "zh-report" : "en-details";
+      }
+      async function getPaddleOcr(language) {
+        if (paddleOcrInstances.has(language)) return paddleOcrInstances.get(language);
+        if (location.protocol !== "http:" && location.protocol !== "https:") {
+          throw new Error(tr(
+            "PaddleOCR needs an HTTP(S) page. Run start-local-server.bat, then open http://127.0.0.1:8000/.",
+            "PaddleOCR 需要通过 HTTP(S) 打开。请运行 start-local-server.bat，然后访问 http://127.0.0.1:8000/。"
+          ));
+        }
+        if (!paddleOcrModulePromise) {
+          paddleOcrModulePromise = import("https://cdn.jsdelivr.net/npm/@paddleocr/paddleocr-js@0.4.2/+esm");
+        }
+        const { PaddleOCR } = await paddleOcrModulePromise;
+        const ocr = await PaddleOCR.create({
+          lang: language,
+          ocrVersion: "PP-OCRv5",
+          worker: false,
+          ortOptions: { backend: "wasm", numThreads: 1, simd: true }
+        });
+        paddleOcrInstances.set(language, ocr);
+        return ocr;
+      }
+      async function recognizeImagePaddle(ocr, file, layout) {
+        const bitmap = await createImageBitmap(file);
+        if (layout === "full") {
+          try {
+            const [result] = await ocr.predict(file);
+            return [{ label: tr("Whole image", "整图"), text: (result?.items || []).map(item => item.text || "").join("\n") }];
+          } finally { bitmap.close?.(); }
+        }
+        const regions = layout === "zh-report" ? [
+          { label: tr("Player details", "球员信息"), x: 0.36, y: 0.11, w: 0.24, h: 0.105 },
+          { label: tr("Attacking stats", "进攻属性"), x: 0.19, y: 0.27, w: 0.275, h: 0.405 },
+          { label: tr("Defensive stats", "防守属性"), x: 0.46, y: 0.27, w: 0.275, h: 0.405 },
+          { label: tr("Physical stats", "身体属性"), x: 0.735, y: 0.27, w: 0.265, h: 0.405 },
+          { label: tr("Weak foot", "非惯用脚"), x: 0.195, y: 0.68, w: 0.235, h: 0.29 },
+          { label: tr("Leg reach", "伸腿覆盖直径"), x: 0.425, y: 0.68, w: 0.25, h: 0.30 },
+          { label: tr("Skills", "技能"), x: 0.68, y: 0.68, w: 0.315, h: 0.30 }
+        ] : [
+          { label: tr("Player details", "球员信息"), x: 0.02, y: 0.01, w: 0.63, h: 0.24 },
+          { label: tr("Attacking stats", "进攻属性"), x: 0.02, y: 0.34, w: 0.325, h: 0.43 },
+          { label: tr("Defensive stats", "防守属性"), x: 0.345, y: 0.34, w: 0.33, h: 0.43 },
+          { label: tr("Physical stats", "身体属性"), x: 0.675, y: 0.34, w: 0.325, h: 0.31 },
+          { label: tr("Weak foot and height", "非惯用脚和身高"), x: 0.22, y: 0.055, w: 0.46, h: 0.20 },
+          { label: tr("Leg reach", "伸腿覆盖直径"), x: 0.67, y: 0.72, w: 0.325, h: 0.11 },
+          { label: tr("Skills", "技能"), x: 0.02, y: 0.90, w: 0.88, h: 0.095 }
+        ];
+        const results = [];
+        try {
+          for (let i = 0; i < regions.length; i++) {
+            setOcrStatus(`PaddleOCR: reading region ${i + 1}/${regions.length}…`, `PaddleOCR：正在识别分区 ${i + 1}/${regions.length}…`);
+            const canvas = makeOcrCrop(bitmap, regions[i]);
+            const [result] = await ocr.predict(canvas);
+            const items = (result?.items || []).map(item => {
+              const poly = item.poly || [];
+              return {
+                text: String(item.text || "").trim(),
+                x: poly.length ? poly.reduce((sum, point) => sum + point[0], 0) / poly.length : 0,
+                y: poly.length ? poly.reduce((sum, point) => sum + point[1], 0) / poly.length : 0
+              };
+            }).filter(item => item.text).sort((a, b) => a.y - b.y || a.x - b.x);
+            const lines = [];
+            const lineTolerance = canvas.height * 0.018;
+            for (const item of items) {
+              let line = null;
+              for (let index = lines.length - 1; index >= 0; index--) {
+                if (Math.abs(lines[index].y - item.y) <= lineTolerance) { line = lines[index]; break; }
+              }
+              if (!line) { line = { y: item.y, items: [] }; lines.push(line); }
+              line.items.push(item);
+              line.y = line.items.reduce((sum, part) => sum + part.y, 0) / line.items.length;
+            }
+            lines.sort((a, b) => a.y - b.y);
+            results.push({ label: regions[i].label, text: lines.map(line => line.items.sort((a, b) => a.x - b.x).map(item => item.text).join(" ")).join("\n") });
+          }
+        } finally { bitmap.close?.(); }
+        return results;
+      }
+      async function recognizeImage(worker, file, layout) {
+        const bitmap = await createImageBitmap(file);
+        if (layout === "full") {
           const result = await worker.recognize(file);
+          bitmap.close?.();
           return [{ label: tr("Whole image", "整图"), text: result.data.text || "" }];
         }
-        // Coordinates are proportional, so this also works for resized copies of the same report layout.
-        const regions = [
-          { label: tr("Player details", "球员信息"), x: 0.35, y: 0.115, w: 0.24, h: 0.095 },
-          { label: tr("Attacking stats", "进攻属性"), x: 0.185, y: 0.275, w: 0.275, h: 0.395 },
-          { label: tr("Physical stats", "身体属性"), x: 0.735, y: 0.275, w: 0.265, h: 0.395 },
-          { label: tr("Weak foot", "非惯用脚"), x: 0.195, y: 0.685, w: 0.235, h: 0.27 },
-          { label: tr("Leg reach", "伸腿覆盖直径"), x: 0.425, y: 0.685, w: 0.25, h: 0.30 },
+        // Coordinates are proportional, so crops work on resized screenshots of either supported layout.
+        const regions = layout === "zh-report" ? [
+          { label: tr("Player details", "球员信息"), x: 0.36, y: 0.11, w: 0.24, h: 0.105 },
+          { label: tr("Attacking stats", "进攻属性"), x: 0.19, y: 0.27, w: 0.275, h: 0.405 },
+          { label: tr("Defensive stats", "防守属性"), x: 0.46, y: 0.27, w: 0.275, h: 0.405 },
+          { label: tr("Physical stats", "身体属性"), x: 0.735, y: 0.27, w: 0.265, h: 0.405 },
+          { label: tr("Weak foot", "非惯用脚"), x: 0.195, y: 0.68, w: 0.235, h: 0.29 },
+          { label: tr("Leg reach", "伸腿覆盖直径"), x: 0.425, y: 0.68, w: 0.25, h: 0.30 },
           { label: tr("Skills", "技能"), x: 0.68, y: 0.68, w: 0.315, h: 0.30 }
+        ] : [
+          { label: tr("Player details", "球员信息"), x: 0.02, y: 0.01, w: 0.63, h: 0.24 },
+          { label: tr("Attacking stats", "进攻属性"), x: 0.02, y: 0.34, w: 0.325, h: 0.43 },
+          { label: tr("Defensive stats", "防守属性"), x: 0.345, y: 0.34, w: 0.33, h: 0.43 },
+          { label: tr("Physical stats", "身体属性"), x: 0.675, y: 0.34, w: 0.325, h: 0.31 },
+          { label: tr("Weak foot and height", "非惯用脚和身高"), x: 0.22, y: 0.055, w: 0.46, h: 0.20 },
+          { label: tr("Leg reach", "伸腿覆盖直径"), x: 0.67, y: 0.72, w: 0.325, h: 0.11 },
+          { label: tr("Skills", "技能"), x: 0.02, y: 0.90, w: 0.88, h: 0.095 }
         ];
         const out = [];
+        if (layout === "en-details") {
+          const fixedStatLines = [];
+          const columns = [
+            { labels: ["Attacking Awareness", "Ball Control", "Dribbling", "Tight Possession", "Low Pass", "Lofted Pass", "Finishing", "Heading", "Set Piece Taking", "Curl"], x: 0.278, y: 0.354, w: 0.055, h: 0.345, first: 0.382, pitch: 0.0312 },
+            { labels: ["Speed", "Acceleration", "Kicking Power", "Jumping", "Physical Contact", "Balance", "Stamina"], x: 0.936, y: 0.354, w: 0.055, h: 0.245, first: 0.382, pitch: 0.0312 }
+          ];
+          await worker.setParameters({ tessedit_char_whitelist: "0123456789", tessedit_pageseg_mode: "11", user_defined_dpi: "300" });
+          for (const column of columns) {
+            const crop = makeOcrCrop(bitmap, column);
+            const result = await worker.recognize(crop);
+            const candidates = (result.data.words || []).flatMap(word => {
+              if (!word.bbox) return [];
+              const match = String(word.text || "").match(/\b\d{2,3}\b/);
+              if (!match || Number(match[0]) > 120) return [];
+              const centerY = (word.bbox.y0 + word.bbox.y1) / 2 / crop.height;
+              const imageY = column.y + centerY * column.h;
+              const row = Math.round((imageY - column.first) / column.pitch);
+              if (row < 0 || row >= column.labels.length) return [];
+              const distance = Math.abs(imageY - (column.first + row * column.pitch));
+              if (distance > 0.018) return [];
+              return [{ row, value: Number(match[0]), confidence: word.confidence || 0 }];
+            });
+            const rowValues = new Map();
+            for (const candidate of candidates) {
+              const previous = rowValues.get(candidate.row);
+              if (!previous || candidate.confidence > previous.confidence) rowValues.set(candidate.row, candidate);
+            }
+            // If word boxes are unavailable, use OCR's top-to-bottom order only when it found every row.
+            if (rowValues.size < column.labels.length) {
+              const values = (result.data.text || "").match(/\b\d{2,3}\b/g)?.map(Number).filter(value => value <= 120) || [];
+              if (values.length === column.labels.length) {
+                values.forEach((value, row) => rowValues.set(row, { value }));
+              }
+            }
+            for (const [row, item] of [...rowValues].sort((a, b) => a[0] - b[0])) fixedStatLines.push(`${column.labels[row]} ${item.value}`);
+          }
+          await worker.setParameters({ tessedit_char_whitelist: "", tessedit_pageseg_mode: "6" });
+          out.push({ label: tr("Boxed stat values", "属性数值框"), text: fixedStatLines.join("\n") });
+        }
         for (let i = 0; i < regions.length; i++) {
           setOcrStatus(`Reading region ${i + 1}/${regions.length}: ${regions[i].label}…`, `正在识别分区 ${i + 1}/${regions.length}：${regions[i].label}…`);
           const canvas = makeOcrCrop(bitmap, regions[i]);
@@ -459,29 +593,50 @@
       runButton.addEventListener("click", async () => {
         if (!selectedFile) return;
         runButton.disabled = true;
-        setOcrStatus("Loading OCR engine and English/Chinese data. First use may take a moment…", "正在加载 OCR 引擎和中英文数据，首次使用可能需要一些时间…");
+        setOcrStatus("Checking screenshot layout…", "正在判断截图布局…");
         try {
-          if (!window.Tesseract) {
-            await new Promise((resolve, reject) => {
-              const script = document.createElement("script");
-              script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js";
-              script.onload = resolve; script.onerror = () => reject(new Error(tr("Could not load OCR engine. Check your connection or enter values manually.", "无法加载 OCR 引擎，请检查网络或手动录入。")));
-              document.head.appendChild(script);
-            });
-          }
-          const worker = await Tesseract.createWorker("chi_sim+eng", 1, {
-            logger: m => {
-              if (m.status === "recognizing text") setOcrStatus(`Recognizing image… ${Math.round((m.progress || 0) * 100)}%`, `正在识别截图… ${Math.round((m.progress || 0) * 100)}%`);
-              else if (m.status) setOcrStatus("Loading OCR resources…", "正在加载 OCR 资源…");
+          const bitmap = await createImageBitmap(selectedFile);
+          const layout = chooseOcrLayout(bitmap);
+          bitmap.close?.();
+          let results;
+          const engine = $("ocr-engine").value;
+          if (engine === "paddle") {
+            setOcrStatus("Loading PaddleOCR model and browser runtime. First use may take a while…", "正在加载 PaddleOCR 模型和浏览器运行时，首次使用可能需要较长时间…");
+            const language = layout === "en-details" ? "en" : "ch";
+            const ocr = await getPaddleOcr(language);
+            results = await recognizeImagePaddle(ocr, selectedFile, layout);
+          } else {
+            if (!window.Tesseract) {
+              await new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js";
+                script.onload = resolve; script.onerror = () => reject(new Error(tr("Could not load OCR engine. Check your connection or enter values manually.", "无法加载 OCR 引擎，请检查网络或手动录入。")));
+                document.head.appendChild(script);
+              });
             }
-          });
-          const results = await recognizeImage(worker, selectedFile);
-          await worker.terminate();
+            const language = layout === "en-details" ? "eng" : "chi_sim+eng";
+            const worker = await Tesseract.createWorker(language, 1, {
+              logger: m => {
+                if (m.status === "recognizing text") setOcrStatus(`Recognizing image… ${Math.round((m.progress || 0) * 100)}%`, `正在识别截图… ${Math.round((m.progress || 0) * 100)}%`);
+                else if (m.status) setOcrStatus("Loading OCR resources…", "正在加载 OCR 资源…");
+              }
+            });
+            try { results = await recognizeImage(worker, selectedFile, layout); }
+            finally { await worker.terminate(); }
+          }
           const combined = results.map(r => `--- ${r.label} ---\n${r.text}`).join("\n\n");
           $("ocr-text").value = combined;
           parseOCR(combined);
+          if (layout === "en-details") {
+            const statCount = attributes.filter(attribute => findNumberAfterLabel(combined, [attribute.en, ...attribute.aliases]) !== null).length;
+            const engineName = engine === "paddle" ? "PaddleOCR" : "Tesseract";
+            setOcrStatus(`${engineName} read ${statCount}/16 target stat values. Review any blank fields.`, `${engineName} 识别到 ${statCount}/16 项关键属性；请检查仍为空的字段。`, statCount === 16 ? "status ok" : "status");
+          }
         } catch (error) {
-          setOcrStatus("OCR failed. You can still enter values manually.", "OCR 识别失败，仍可手动录入。", "status error");
+          console.error("OCR failed", error);
+          const engineName = $("ocr-engine").value === "paddle" ? "PaddleOCR" : "Tesseract";
+          const message = error?.message || tr("unknown error", "未知错误");
+          setOcrStatus(`${engineName} failed: ${message}`, `${engineName} 失败：${message}`, "status error");
         } finally { runButton.disabled = false; }
       });
 
