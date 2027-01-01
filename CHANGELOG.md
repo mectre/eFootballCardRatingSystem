@@ -6,7 +6,7 @@
 
 - Added separate OCR templates for the Chinese wide report and English player-details screenshot, with automatic layout selection and manual override.
 - Added PaddleOCR-only recognition with the browser SDK's English or Chinese PP-OCRv5 model, using separate screenshot layouts and retaining whole-image recognition as a fallback.
-- Added dedicated crops for the scored stat value boxes in English and Chinese layouts; the Chinese crops exclude red progression bonuses and map clean values to stat rows.
+- Added dedicated crops for all 26 stat value boxes across the attacking, defending/goalkeeping, and physical columns in English and Chinese layouts. Chinese and English defensive row orders are mapped separately, and the crops exclude red progression bonuses.
 - Added a loopback-only local static server launcher and a clear PaddleOCR message for pages opened with `file://`.
 - Improved weak-foot accuracy parsing across PaddleOCR line breaks, isolated ST-skill matching to the Skills region, added one-character OCR tolerance, and cleared stale skill selections before each extraction.
 - Added a bilingual, system-language-aware position landing page.
@@ -18,7 +18,7 @@
 
 ### Changed
 
-- Updated wide report OCR to read the numeric value boxes directly and ignore the red progression bonus to their left.
+- Updated OCR to read all attacking, defending/goalkeeping, and physical numeric value boxes directly and ignore red progression bonuses to their left, so fields can be reused by future position calculators.
 - Updated position links to point directly to each page's `index.html` for reliable local and GitHub Pages navigation.
 - Clarified attribute aliases and the Shadow Striker scoring rules, including variable breakpoint `T`, direct ST skill points, weak-foot accuracy points, and height points.
 
@@ -27,7 +27,7 @@
 #### 新增
 
 - 仅保留 PaddleOCR 识别，使用官方浏览器 SDK 按截图布局选择 PP-OCRv5 英文或中文模型，并保留整图识别备用模式。
-- 为中英文布局分别单独截取计分属性值框；中文裁剪排除红色加点，并根据数值所在行回填。
+- 为中英文布局的进攻、防守/门将、力量三列共 26 项属性分别截取数值框；分别处理中英文防守属性顺序，并排除红色加点。
 - 添加仅监听本机的静态页面启动脚本；通过 `file://` 打开时会提示切换到 HTTP 地址使用 PaddleOCR。
 - 加强非惯用脚精度的跨行识别；ST 技能只在技能区域匹配，并容忍单字符 OCR 错误；每次提取前清除上次残留的勾选。
 - 新增根据系统语言默认显示的中英文位置导航页。
@@ -39,6 +39,6 @@
 
 #### 修改
 
-- 改进横版报告 OCR：直接读取属性数值框，并忽略左侧红色加点。
+- 改进 OCR：直接读取进攻、防守/门将、力量三列的属性数值框，并忽略左侧红色加点，供后续位置评分器复用。
 - 位置卡片链接改为直接指向各自的 `index.html`，兼容本地预览和 GitHub Pages。
 - 更新属性别名和影锋计分规则说明，包括可配置拐点 `T`、ST 技能直接加分、非惯用脚精度加分和身高加分。

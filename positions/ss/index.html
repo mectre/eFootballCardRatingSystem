@@ -461,12 +461,23 @@
       }
       async function recognizePaddleValueColumns(ocr, bitmap, layout) {
         const attackLabels = ["Attacking Awareness", "Ball Control", "Dribbling", "Tight Possession", "Low Pass", "Lofted Pass", "Finishing", "Heading", "Set Piece Taking", "Curl"];
+        // The defensive column order differs between the Chinese report and English details layouts.
+        const defenseLabels = layout === "zh-report" ? [
+          "Defensive Awareness", "Tackling", "Aggression", "Defensive Engagement",
+          "GK Awareness", "GK Catching", "GK Parrying", "GK Reflexes", "GK Reach"
+        ] : [
+          "Defensive Awareness", "Defensive Engagement", "Tackling", "Aggression",
+          "GK Awareness", "GK Catching", "GK Parrying", "GK Reflexes", "GK Reach"
+        ];
         const physicalLabels = ["Speed", "Acceleration", "Kicking Power", "Jumping", "Physical Contact", "Balance", "Stamina"];
         const columns = layout === "zh-report" ? [
+          // Read the colored value badges only; red +N progression text sits to their left.
           { labels: attackLabels, x: 0.408, y: 0.31, w: 0.037, h: 0.335, first: 0.333, pitch: 0.0322 },
+          { labels: defenseLabels, x: 0.678, y: 0.31, w: 0.037, h: 0.30, first: 0.333, pitch: 0.0322 },
           { labels: physicalLabels, x: 0.948, y: 0.31, w: 0.037, h: 0.255, first: 0.333, pitch: 0.0322 }
         ] : [
           { labels: attackLabels, x: 0.278, y: 0.354, w: 0.055, h: 0.345, first: 0.382, pitch: 0.0312 },
+          { labels: defenseLabels, x: 0.607, y: 0.354, w: 0.055, h: 0.31, first: 0.382, pitch: 0.0312 },
           { labels: physicalLabels, x: 0.936, y: 0.354, w: 0.055, h: 0.245, first: 0.382, pitch: 0.0312 }
         ];
         const statLines = [];
