@@ -12,6 +12,8 @@ Changes that have not been included in a release will be listed here.
 
 ### Fixed / 修复
 
+- Added Snap Strike / 瞬发射门 to the Show Time skill index and narrowed OCR typo matching to individual skill labels to reduce false detections.
+- 将 Snap Strike / 瞬发射门加入 ST 技能索引，并将 OCR 容错匹配限制在单条技能文本内，减少误识别。
 - Fixed Chinese screenshot height extraction to read the card height beside age and ignore the lower body-model leg-length-based-height field.
 - 修复中文截图身高识别：从年龄旁读取卡面身高，忽略下方球员模型中的腿长等效身高。
 

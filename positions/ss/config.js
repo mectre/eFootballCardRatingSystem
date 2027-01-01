@@ -50,6 +50,7 @@ window.EFOOTBALL_CARD_RATING_CONFIG = {
   },
   skills: [
     { id: "phenomenal_finishing", label: { en: "Phenomenal Finishing", zh: "无定型射门" }, aliases: [] },
+    { id: "snap_strike", label: { en: "Snap Strike", zh: "瞬发射门" }, aliases: [] },
     { id: "phenomenal_pass", label: { en: "Phenomenal Pass", zh: "无定型传球" }, aliases: ["Phenomenal Passing"] },
     { id: "visionary_pass", label: { en: "Visionary Pass", zh: "到位传球" }, aliases: [] },
     { id: "game_changing_pass", label: { en: "Game-Changing Pass", zh: "翻盘传球" }, aliases: ["Game Changing Pass"] },

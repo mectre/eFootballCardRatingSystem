@@ -434,13 +434,10 @@
       }
       function skillTextHasAlias(text, alias) {
         if (text.includes(alias)) return true;
-        if (alias.length < 9) return false;
-        for (let length = alias.length - 1; length <= alias.length + 1; length++) {
-          for (let start = 0; start + length <= text.length; start++) {
-            if (withinOneEdit(text.slice(start, start + length), alias)) return true;
-          }
-        }
-        return false;
+        // Fuzzy matching is only safe when the OCR returned one skill label by itself.
+        // Do not slide over a concatenated skills row: unrelated labels can otherwise
+        // produce accidental one-character matches.
+        return alias.length >= 9 && Math.abs(text.length - alias.length) <= 1 && withinOneEdit(text, alias);
       }
       function parseOCR(text, layout = $("ocr-layout").value) {
         const normalized = text.replace(/\r/g, "\n");
@@ -476,11 +473,14 @@
         if (foot) { $("weak-foot").value = String(foot); parsed++; }
         let detectedSkills = 0;
         const skillsSection = normalized.match(/---\s*(?:skills|技能|球员技巧)\s*---([\s\S]*?)(?=\n---|$)/i);
-        const ocrNorm = norm(skillsSection ? skillsSection[1] : normalized);
+        const skillsText = skillsSection ? skillsSection[1] : normalized;
+        const skillLines = skillsText.split("\n").map(line => norm(line)).filter(Boolean);
         for (const input of skillInputs) {
           const item = skillList.find(skill => skill.id === input.dataset.skill);
           const aliases = [item.label.en, item.label.zh, ...item.aliases].map(norm);
-          if (aliases.some(alias => alias && skillTextHasAlias(ocrNorm, alias))) {
+          const exactMatch = aliases.some(alias => alias && skillLines.some(line => line.includes(alias)));
+          const fuzzyMatch = !exactMatch && aliases.some(alias => alias && skillLines.some(line => skillTextHasAlias(line, alias)));
+          if (exactMatch || fuzzyMatch) {
             if (!input.checked) { input.checked = true; detectedSkills++; }
           }
         }
@@ -671,7 +671,11 @@
               line.y = line.items.reduce((sum, part) => sum + part.y, 0) / line.items.length;
             }
             lines.sort((a, b) => a.y - b.y);
-            results.push({ label: regions[i].label, text: lines.map(line => line.items.sort((a, b) => a.x - b.x).map(item => item.text).join(" ")).join("\n") });
+            const regionText = regions[i].label === tr("Skills", "技能")
+              // Preserve each detected chip label so typo tolerance cannot span adjacent skills.
+              ? items.map(item => item.text).join("\n")
+              : lines.map(line => line.items.sort((a, b) => a.x - b.x).map(item => item.text).join(" ")).join("\n");
+            results.push({ label: regions[i].label, text: regionText });
           }
         } finally { bitmap.close?.(); }
         return results;
