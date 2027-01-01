@@ -15,6 +15,11 @@ Changes that have not been included in a release will be listed here.
 - Fixed Chinese screenshot height extraction to read the card height beside age and ignore the lower body-model leg-length-based-height field.
 - 修复中文截图身高识别：从年龄旁读取卡面身高，忽略下方球员模型中的腿长等效身高。
 
+### Changed / 修改
+
+- Moved Shadow Striker scoring weights, breakpoints, extra-point formulas, attribute labels, and ST skill aliases into a separate validated config file.
+- 将影锋档位权重、收益拐点、额外加分公式、属性名称和 ST 技能别名移入独立配置文件，并添加配置校验。
+
 ## [0.1.0] - 2027-01-01
 
 First public beta of the static card rating app.

@@ -1,0 +1,58 @@
+# Scoring configuration / 评分配置
+
+## Where to edit / 配置文件位置
+
+The Shadow Striker calculator reads its scoring rules from [`positions/ss/config.js`](positions/ss/config.js). This file is a plain JavaScript data object, so it works on GitHub Pages and when the HTML is opened locally. No build step or server-side code is needed.
+
+影锋评分器从 [`positions/ss/config.js`](positions/ss/config.js) 读取评分规则。该文件只包含配置数据，可用于 GitHub Pages，也支持本地直接打开 HTML；不需要构建流程或后端代码。
+
+## Tier weights / 档位权重
+
+Each item in `scoring.tiers` has a `weightPercent`. By default, the calculator divides that tier's weight evenly across the attributes assigned to it. For the current setup, 40% across four Tier 1 attributes gives each one a 10% score multiplier per stat point.
+
+`scoring.tiers` 中的 `weightPercent` 是整档权重。默认会在该档属性之间平均分配。例如当前第一档 40% 分给四项属性，每个属性每点对应 10% 的分数系数。
+
+An attribute may override the default with `weightPercent`. This number is the percentage of score added per stat point. For example, `weightPercent: 8` means each point at or below the breakpoint adds 0.08 points to the score.
+
+单项属性可以用 `weightPercent` 覆盖平均值。这个数字表示每个属性点对应的分数百分比。例如 `weightPercent: 8` 表示拐点及以下每增加 1 点属性，评分增加 0.08 分。
+
+## Breakpoints / 收益拐点
+
+Set `breakpoint` to a number such as `90`, or to `null` for a linear attribute with no breakpoint. At or below the breakpoint, the configured attribute weight applies. Above it, the next tier's average weight applies. The last tier contributes zero above its breakpoint by default.
+
+`breakpoint` 可设为数字（例如 `90`），或设为 `null` 表示该属性没有拐点、按线性权重计分。拐点及以下按当前属性权重；超过拐点的部分按下一档的平均权重。最后一档超过拐点的部分默认计 0 分。
+
+Set `aboveBreakpointWeightPercent` on an attribute to override its above-breakpoint weight. This lets a card stat use a different slope without changing the whole tier.
+
+单项属性也可以设置 `aboveBreakpointWeightPercent`，单独指定超过拐点后的权重，不影响整档其他属性。
+
+```js
+{ id: "dribbling", tier: 1, breakpoint: 90, weightPercent: 11, aboveBreakpointWeightPercent: 6 }
+```
+
+In this example, Dribbling earns 0.11 points per stat point through 90, then 0.06 for each point above 90.
+
+这个例子中，盘球属性在 90 及以下每点计 0.11 分，超过 90 的部分每点计 0.06 分。
+
+## Extra scoring / 额外计分
+
+- `scoring.bonuses.stSkillPointsEach`: points for each selected ST skill.
+- `scoring.bonuses.weakFootPointsPerLevel`: points per weak-foot accuracy level.
+- `scoring.bonuses.height`: `baseCm`, `centimetersPerPoint`, and `minimumPoints` control the linear height score. The current formula is `max(0, (heightCm - 160) / 10)`.
+- `statValueRange`, `inputRanges`, and `recognitionRanges` control accepted card values and OCR sanity ranges.
+
+- `scoring.bonuses.stSkillPointsEach`：每个已勾选 ST 技能的分数。
+- `scoring.bonuses.weakFootPointsPerLevel`：非惯用脚精度每级的分数。
+- `scoring.bonuses.height`：`baseCm`、`centimetersPerPoint` 和 `minimumPoints` 控制身高线性加分。当前公式为 `max(0, (heightCm - 160) / 10)`。
+- `statValueRange`、`inputRanges` 和 `recognitionRanges` 控制卡面值、手动输入和 OCR 合理范围。
+
+## Names and OCR aliases / 名称与 OCR 别名
+
+Each attribute and ST skill has English and Chinese labels. Add translation variants to its `aliases` array so pasted OCR text can still match it. Keep each `id` unique; the calculator uses IDs to connect fields to scoring rules.
+
+每项属性和 ST 技能都有英文、中文名称。可把 OCR 可能识别出的译名变体加到 `aliases` 数组。每个 `id` 必须唯一，评分器通过 ID 将输入框和配置规则关联。
+
+The page checks for duplicate IDs, missing tier assignments, invalid breakpoints, and invalid weight values on startup. After editing the config, reload the page to apply changes.
+
+页面启动时会检查重复 ID、缺失档位、无效拐点和权重。修改配置后刷新页面即可生效。
+

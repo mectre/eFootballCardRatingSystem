@@ -145,7 +145,7 @@
         </section>
 
         <section class="panel">
-          <div class="section-head"><h2 data-en="Base Attributes" data-zh="基础属性">Base Attributes</h2><span class="hint" data-en="Card values 0–120" data-zh="卡面值 0–120">Card values 0–120</span></div>
+          <div class="section-head"><h2 data-en="Base Attributes" data-zh="基础属性">Base Attributes</h2><span class="hint" id="stat-range-hint">Card values 0–120</span></div>
           <div id="attribute-fields"></div>
         </section>
 
@@ -163,89 +163,129 @@
         <div id="missing-list" class="missing" hidden></div>
         <div class="toolbar"><button id="calculate" class="button primary" type="button" data-en="Calculate Score" data-zh="计算评分">Calculate Score</button><button id="reset" class="button" type="button" data-en="Clear" data-zh="清空">Clear</button></div>
         <div class="breakdown" id="breakdown"></div>
-        <div class="formula"><strong data-en="Scoring Rule" data-zh="计分规则">Scoring Rule</strong><br><span data-en="At or below T: current tier weight. Above T: next tier weight. Current T=90 and can be changed per attribute. Tier 4 earns 0 above T." data-zh="属性值 ≤ T 按本档权重；超过 T 的部分按下一档权重。当前 T=90，可逐项调整；第四档超过 T 的部分为 0。">At or below T: current tier weight. Above T: next tier weight. Current T=90 and can be changed per attribute. Tier 4 earns 0 above T.</span></div>
+        <div class="formula"><strong data-en="Scoring Rule" data-zh="计分规则">Scoring Rule</strong><br><span data-en="Each attribute uses its configured breakpoint. Values at or below it use that attribute's weight; values above it use the next tier's weight. The last tier defaults to 0 above its breakpoint." data-zh="每项属性使用配置文件中的收益拐点。拐点及以下按该属性权重计分；超过拐点的部分按下一档权重计分。最后一档默认在拐点以上计 0 分。">Each attribute uses its configured breakpoint. Values at or below it use that attribute's weight; values above it use the next tier's weight. The last tier defaults to 0 above its breakpoint.</span></div>
       </aside>
     </div>
     <div class="footer"><span data-en="Static page · OCR and scoring run locally in your browser · Position: SS" data-zh="静态页面 · OCR 和评分在浏览器本地处理 · 当前评分位置：影锋">Static page · OCR and scoring run locally in your browser · Position: SS</span> · <span>v0.1.0</span> · <a href="../../CHANGELOG.md" data-en="Changelog" data-zh="更新日志">Changelog</a></div>
   </main>
 
+  <script src="config.js"></script>
   <script>
     (() => {
       "use strict";
-      // All weights are fractions of a point per card-stat point.
-      const tierWeights = { 1: 0.10, 2: 0.32 / 6, 3: 0.0375, 4: 0.015 };
-      const attributes = [
-        { id:"attacking_awareness", name:"进攻意识", en:"Attacking Awareness", tier:1, T:90, aliases:["进攻意识"] },
-        { id:"finishing", name:"射门", en:"Finishing", tier:1, T:90, aliases:["射门","射门能力","终结"] },
-        { id:"ball_control", name:"控球", en:"Ball Control", tier:1, T:90, aliases:["控球","停球"] },
-        { id:"dribbling", name:"盘球", en:"Dribbling", tier:1, T:90, aliases:["盘球","盘带","带球"] },
-        { id:"kicking_power", name:"脚下力量", en:"Kicking Power", tier:2, aliases:["脚下力量","射门力量","踢球力量"] },
-        { id:"tight_possession", name:"紧密控球", en:"Tight Possession", tier:2, T:90, aliases:["紧密控球","小范围控球"] },
-        { id:"low_pass", name:"地面传球", en:"Low Pass", tier:2, T:90, aliases:["地面传球","低传","短传"] },
-        { id:"acceleration", name:"加速", en:"Acceleration", tier:2, T:90, aliases:["加速","加速度"] },
-        { id:"speed", name:"速度", en:"Speed", tier:2, T:90, aliases:["速度","冲刺速度"] },
-        { id:"physical_contact", name:"身体接触", en:"Physical Contact", tier:2, aliases:["身体接触","身体对抗"] },
-        { id:"heading", name:"头球", en:"Heading", tier:3, T:90, aliases:["头球","头球能力"] },
-        { id:"balance", name:"平衡", en:"Balance", tier:3, aliases:["平衡","身体平衡"] },
-        { id:"jumping", name:"弹跳", en:"Jumping", tier:3, aliases:["弹跳","跳起","跳跃"] },
-        { id:"lofted_pass", name:"空中传球", en:"Lofted Pass", tier:3, T:90, aliases:["空中传球","高空传球","长传"] },
-        { id:"curl", name:"弧度", en:"Curl", tier:4, aliases:["弧度","弧线","弧线球"] },
-        { id:"stamina", name:"体力", en:"Stamina", tier:4, aliases:["体力","耐力"] }
-      ];
-      const skillList = [
-        ["phenomenal_finishing","Phenomenal Finishing","无定型射门"],
-        ["phenomenal_pass","Phenomenal Pass","无定型传球","Phenomenal Passing"],
-        ["visionary_pass","Visionary Pass","到位传球"],
-        ["game_changing_pass","Game-Changing Pass","翻盘传球","Game Changing Pass"],
-        ["edged_crossing","Edged Crossing","落叶式横传"],
-        ["blitz_curler","Blitz Curler","弧线落叶射门"],
-        ["low_screamer","Low Screamer","掠地瞬击"],
-        ["momentum_dribbling","Momentum Dribbling","旋风盘带"],
-        ["magnetic_feet","Magnetic Feet","磁力脚"],
-        ["acceleration_burst","Acceleration Burst","瞬间加速"],
-        ["bullet_header","Bullet Header","炮弹头球"],
-        ["aerial_fort","Aerial Fort","空中堡垒","Aerial Forte"],
-        ["fortress","Fortress","后防领袖"],
-        ["long_reach_tackle","Long-Reach Tackle","伸脚抢截","Long Reach Tackle"],
-        ["shadow_hunt","Shadow Hunt","紧急回防"],
-        ["power_tackle","Power Tackle","强力抢断"],
-        ["attack_trigger","Attack Trigger","进攻号手"],
-        ["willpower","Willpower","百折不挠","Will Power"],
-        ["gk_directing_defence","GK Directing Defence","门将指挥防线","GK Directing Defense","GK Direct Defending"],
-        ["gk_spirit_roar","GK Spirit Roar","门神战吼"],
-        ["surgical_assist","Surgical Assist","翻局助攻"],
-        ["defensive_stalwart","Defensive Stalwart","防守磐石"],
-        ["attacking_surge","Attacking Surge","进攻提速"],
-        ["tap_trick","Tap Trick","后脚磕球变向"]
-      ];
-      const tierNames = {1:"第一档",2:"第二档",3:"第三档",4:"第四档"};
+      const config = window.EFOOTBALL_CARD_RATING_CONFIG;
+      const configurationLanguageIsChinese = (navigator.language || "en").toLowerCase().startsWith("zh");
+      function configFailure(en, zh) {
+        const message = configurationLanguageIsChinese ? zh : en;
+        const box = document.getElementById("missing-list");
+        if (box) { box.hidden = false; box.textContent = message; }
+        throw new Error(en);
+      }
+      if (!config || config.schemaVersion !== 1 || !config.position?.id || !config.position?.label?.en || !config.position?.label?.zh ||
+          !Array.isArray(config.scoring?.tiers) || !config.scoring.tiers.length || !Array.isArray(config.scoring?.attributes) || !config.scoring.attributes.length || !Array.isArray(config.skills) ||
+          !config.inputRanges?.heightCm || !config.inputRanges?.legReachCm || !config.recognitionRanges?.heightCm || !config.recognitionRanges?.legReachCm || !config.statValueRange) {
+        configFailure("Rating config missing or unsupported. Check positions/ss/config.js.", "评分配置缺失或版本不支持，请检查 positions/ss/config.js。");
+      }
+      const { tiers, attributes, bonuses } = config.scoring;
+      const skillList = config.skills;
+      const statMin = config.statValueRange.min;
+      const statMax = config.statValueRange.max;
+      if (!Number.isFinite(statMin) || !Number.isFinite(statMax) || statMin >= statMax ||
+          !Number.isFinite(bonuses?.stSkillPointsEach) || bonuses.stSkillPointsEach < 0 || !Number.isFinite(bonuses?.weakFootPointsPerLevel) || bonuses.weakFootPointsPerLevel < 0 ||
+          !Number.isFinite(bonuses?.height?.baseCm) || !Number.isFinite(bonuses?.height?.centimetersPerPoint) || bonuses.height.centimetersPerPoint <= 0 ||
+          !Number.isFinite(bonuses?.height?.minimumPoints) || bonuses.height.minimumPoints < 0) {
+        configFailure("Invalid score ranges or bonus settings in positions/ss/config.js.", "positions/ss/config.js 中的属性范围或额外加分配置无效。");
+      }
+      for (const range of [config.inputRanges.heightCm, config.inputRanges.legReachCm, config.recognitionRanges.heightCm, config.recognitionRanges.legReachCm]) {
+        if (!Number.isFinite(range.min) || !Number.isFinite(range.max) || range.min > range.max) {
+          configFailure("Invalid input or OCR range in positions/ss/config.js.", "positions/ss/config.js 中的输入范围或 OCR 范围无效。");
+        }
+      }
       const $ = (id) => document.getElementById(id);
       let currentLang = (navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en";
       const tr = (en, zh) => currentLang === "zh" ? zh : en;
       const fieldRoot = $("attribute-fields");
 
-      for (let tier = 1; tier <= 4; tier++) {
+      const tierIds = new Set();
+      const tierCounts = new Map();
+      for (const tier of tiers) {
+        if (tier.id === undefined || tierIds.has(tier.id) || !tier.label?.en || !tier.label?.zh || !Number.isFinite(tier.weightPercent) || tier.weightPercent < 0) {
+          configFailure("Invalid or duplicate tier in positions/ss/config.js.", "positions/ss/config.js 中的档位 ID 重复或配置不完整。");
+        }
+        tierIds.add(tier.id);
+        tierCounts.set(tier.id, attributes.filter(attribute => attribute.tier === tier.id).length);
+      }
+      const attributeIds = new Set();
+      for (const attribute of attributes) {
+        if (!attribute.id || attributeIds.has(attribute.id) || !tierIds.has(attribute.tier) || !attribute.label?.en || !attribute.label?.zh) {
+          configFailure(`Invalid or duplicate attribute in positions/ss/config.js: ${attribute.id || "unknown"}.`, `positions/ss/config.js 中的属性 ID 重复或配置不完整：${attribute.id || "未知"}。`);
+        }
+        if (attribute.breakpoint !== null && (!Number.isFinite(attribute.breakpoint) || attribute.breakpoint < statMin || attribute.breakpoint > statMax)) {
+          configFailure(`Invalid breakpoint for ${attribute.id} in positions/ss/config.js.`, `positions/ss/config.js 中 ${attribute.id} 的收益拐点无效。`);
+        }
+        for (const key of ["weightPercent", "aboveBreakpointWeightPercent"]) {
+          if (attribute[key] != null && (!Number.isFinite(attribute[key]) || attribute[key] < 0)) {
+            configFailure(`Invalid ${key} for ${attribute.id} in positions/ss/config.js.`, `positions/ss/config.js 中 ${attribute.id} 的 ${key} 无效。`);
+          }
+        }
+        if (!Array.isArray(attribute.aliases)) configFailure(`Aliases must be an array for ${attribute.id}.`, `${attribute.id} 的别名必须使用数组格式。`);
+        attributeIds.add(attribute.id);
+      }
+      for (const tier of tiers) {
+        if (tierCounts.get(tier.id) === 0) configFailure(`Tier ${tier.id} has no attributes in positions/ss/config.js.`, `positions/ss/config.js 中的第 ${tier.id} 档没有属性。`);
+      }
+      const skillIds = new Set();
+      for (const skill of skillList) {
+        if (!skill.id || skillIds.has(skill.id) || !skill.label?.en || !skill.label?.zh || !Array.isArray(skill.aliases)) {
+          configFailure(`Invalid or duplicate ST skill in positions/ss/config.js: ${skill.id || "unknown"}.`, `positions/ss/config.js 中的 ST 技能 ID 重复或配置不完整：${skill.id || "未知"}。`);
+        }
+        skillIds.add(skill.id);
+      }
+      const tierDefaultWeight = tier => tier.weightPercent / tierCounts.get(tier.id);
+      const currentAttributePercents = new Map(attributes.map(attribute => {
+        const tier = tiers.find(item => item.id === attribute.tier);
+        return [attribute.id, attribute.weightPercent ?? tierDefaultWeight(tier)];
+      }));
+      const tierAveragePercents = new Map(tiers.map(tier => [
+        tier.id,
+        attributes.filter(attribute => attribute.tier === tier.id).reduce((sum, attribute) => sum + currentAttributePercents.get(attribute.id), 0) / tierCounts.get(tier.id)
+      ]));
+      const attributeWeights = new Map(attributes.map(attribute => {
+        const tierIndex = tiers.findIndex(tier => tier.id === attribute.tier);
+        const nextTier = tiers[tierIndex + 1];
+        return [attribute.id, {
+          currentPercent: currentAttributePercents.get(attribute.id),
+          abovePercent: attribute.aboveBreakpointWeightPercent ?? (nextTier ? tierAveragePercents.get(nextTier.id) : 0)
+        }];
+      }));
+      const percentText = value => `${Number(value.toFixed(2))}%`;
+
+      for (const tier of tiers) {
         const group = document.createElement("section");
         group.className = "tier";
-        const groupAttrs = attributes.filter(a => a.tier === tier);
-        const total = tier === 1 ? "40%" : tier === 2 ? "32%" : tier === 3 ? "15%" : "3%";
-        const tierEnglish = {1:"Tier 1",2:"Tier 2",3:"Tier 3",4:"Tier 4"}[tier];
-        group.innerHTML = `<h3 class="tier-title">${tr(tierEnglish, tierNames[tier])} <span>${tr("Tier weight", "档位权重")} ${total}</span></h3><div class="attributes"></div>`;
+        const groupAttrs = attributes.filter(attribute => attribute.tier === tier.id);
+        const total = groupAttrs.reduce((sum, attribute) => sum + attributeWeights.get(attribute.id).currentPercent, 0);
+        group.innerHTML = `<h3 class="tier-title">${tr(tier.label.en, tier.label.zh)} <span>${tr("Tier weight", "档位权重")} ${percentText(total)}</span></h3><div class="attributes"></div>`;
         const grid = group.querySelector(".attributes");
         groupAttrs.forEach(a => {
           const label = document.createElement("div");
           label.className = "field";
-          label.innerHTML = `<label for="stat-${a.id}">${tr(a.en, a.name)}${a.T ? ` <span class="sub">· T=${a.T}</span>` : ""}</label><input id="stat-${a.id}" data-stat="${a.id}" type="number" min="0" max="120" step="1" inputmode="numeric" placeholder="0–120">`;
+          label.innerHTML = `<label for="stat-${a.id}">${tr(a.label.en, a.label.zh)}${a.breakpoint !== null ? ` <span class="sub">· T=${a.breakpoint}</span>` : ""}</label><input id="stat-${a.id}" data-stat="${a.id}" type="number" min="${statMin}" max="${statMax}" step="1" inputmode="numeric" placeholder="${statMin}–${statMax}">`;
           grid.appendChild(label);
         });
         fieldRoot.appendChild(group);
       }
-      skillList.forEach(([id, en, zh]) => {
+      skillList.forEach(skill => {
         const label = document.createElement("label");
         label.className = "skill";
-        label.innerHTML = `<input type="checkbox" data-skill="${id}"><span>${tr(en, zh)}</span>`;
+        label.innerHTML = `<input type="checkbox" data-skill="${skill.id}"><span>${tr(skill.label.en, skill.label.zh)}</span>`;
         $("skill-fields").appendChild(label);
       });
+      $("height").min = String(config.inputRanges.heightCm.min);
+      $("height").max = String(config.inputRanges.heightCm.max);
+      $("leg-reach").min = String(config.inputRanges.legReachCm.min);
+      $("leg-reach").max = String(config.inputRanges.legReachCm.max);
+      $("stat-range-hint").textContent = tr(`Card values ${statMin}–${statMax}`, `卡面值 ${statMin}–${statMax}`);
 
       const statInputs = [...document.querySelectorAll("[data-stat]")];
       const skillInputs = [...document.querySelectorAll("[data-skill]")];
@@ -262,16 +302,16 @@
         const missing = [];
         statInputs.forEach(input => {
           const value = input.value;
-          const valid = value !== "" && Number(value) >= 0 && Number(value) <= 120;
+          const valid = value !== "" && Number(value) >= statMin && Number(value) <= statMax;
           input.classList.toggle("invalid", !valid);
           if (!valid) {
             const a = attributes.find(item => item.id === input.dataset.stat);
-            if (a) missing.push(tr(a.en, a.name));
+            if (a) missing.push(tr(a.label.en, a.label.zh));
           }
         });
         const heightValue = $("height").value;
         const footValue = $("weak-foot").value;
-        if (heightValue === "" || Number(heightValue) < 0) missing.push(tr("Height", "身高"));
+        if (heightValue === "" || Number(heightValue) < config.inputRanges.heightCm.min || Number(heightValue) > config.inputRanges.heightCm.max) missing.push(tr("Height", "身高"));
         if (footValue === "") missing.push(tr("Weak Foot Accuracy", "非惯用脚精度"));
         if (missing.length) {
           hasCalculated = false;
@@ -288,25 +328,26 @@
         const rows = [];
         for (const a of attributes) {
           const x = number(a.id);
-          const w = tierWeights[a.tier];
-          const next = a.tier < 4 ? tierWeights[a.tier + 1] : 0;
-          const score = a.T === undefined ? x * w : Math.min(x, a.T) * w + Math.max(x - a.T, 0) * next;
+          const weights = attributeWeights.get(a.id);
+          const score = a.breakpoint === null
+            ? x * weights.currentPercent / 100
+            : Math.min(x, a.breakpoint) * weights.currentPercent / 100 + Math.max(x - a.breakpoint, 0) * weights.abovePercent / 100;
           attributeTotal += score;
-          rows.push(`<div class="break-row"><span>${tr(a.en, a.name)} <span class="tiny">${x}${a.T ? ` · T=${a.T}` : ""}</span></span><strong>${score.toFixed(2)}</strong></div>`);
+          rows.push(`<div class="break-row"><span>${tr(a.label.en, a.label.zh)} <span class="tiny">${x}${a.breakpoint !== null ? ` · T=${a.breakpoint}` : ""}</span></span><strong>${score.toFixed(2)}</strong></div>`);
         }
         const skillCount = skillInputs.filter(i => i.checked).length;
-        const skillScore = skillCount;
-        const footScore = Number(footValue) * 0.5;
-        const heightScore = Math.max(0, (Number(heightValue) - 160) / 10);
+        const skillScore = skillCount * bonuses.stSkillPointsEach;
+        const footScore = Number(footValue) * bonuses.weakFootPointsPerLevel;
+        const heightScore = Math.max(bonuses.height.minimumPoints, (Number(heightValue) - bonuses.height.baseCm) / bonuses.height.centimetersPerPoint);
         const total = attributeTotal + skillScore + footScore + heightScore;
         rows.push(`<div class="break-row"><span>${tr("Base Attribute Subtotal", "基础属性小计")}</span><strong>${attributeTotal.toFixed(2)}</strong></div>`);
-        rows.push(`<div class="break-row"><span>${tr(`ST Skills (${skillCount} × 1)`, `ST 技能 (${skillCount} × 1)`)}</span><strong>+${skillScore.toFixed(2)}</strong></div>`);
-        rows.push(`<div class="break-row"><span>${tr(`Weak Foot Accuracy (${footValue} × 0.5)`, `非惯用脚精度 (${footValue} × 0.5)`)}</span><strong>+${footScore.toFixed(2)}</strong></div>`);
+        rows.push(`<div class="break-row"><span>${tr(`ST Skills (${skillCount} × ${bonuses.stSkillPointsEach})`, `ST 技能 (${skillCount} × ${bonuses.stSkillPointsEach})`)}</span><strong>+${skillScore.toFixed(2)}</strong></div>`);
+        rows.push(`<div class="break-row"><span>${tr(`Weak Foot Accuracy (${footValue} × ${bonuses.weakFootPointsPerLevel})`, `非惯用脚精度 (${footValue} × ${bonuses.weakFootPointsPerLevel})`)}</span><strong>+${footScore.toFixed(2)}</strong></div>`);
         rows.push(`<div class="break-row"><span>${tr(`Height (${heightValue} cm)`, `身高 (${heightValue} cm)`)}</span><strong>+${heightScore.toFixed(2)}</strong></div>`);
         rows.push(`<div class="break-row total"><span>${tr("Total", "总分")}</span><strong>${total.toFixed(2)}</strong></div>`);
         $("total-score").innerHTML = `${total.toFixed(2)}<span class="score-unit">${tr("pts", "分")}</span>`;
         $("breakdown").innerHTML = rows.join("");
-        $("score-state").textContent = $("card-name").value.trim() ? `${$("card-name").value.trim()} · ${tr("Scored", "已评分")}` : tr("Shadow Striker", "影锋卡评分");
+        $("score-state").textContent = $("card-name").value.trim() ? `${$("card-name").value.trim()} · ${tr("Scored", "已评分")}` : tr(config.position.label.en, `${config.position.label.zh}卡评分`);
       }
       $("calculate").addEventListener("click", compute);
 
@@ -343,7 +384,7 @@
       function norm(s) { return s.toLowerCase().replace(/[\s\-–—_·:：]/g, "").replace(/[|丨]/g, "1"); }
       function findNumberAfterLabel(text, aliases) {
         const lines = text.split(/\n+/).map(s => s.trim()).filter(Boolean);
-        const all = [...new Set(attributes.flatMap(a => [a.en, ...a.aliases]))].sort((a, b) => b.length - a.length);
+        const all = [...new Set(attributes.flatMap(a => [a.label.en, a.label.zh, ...a.aliases]))].sort((a, b) => b.length - a.length);
         for (const line of lines) {
           const low = line.toLowerCase();
           for (const alias of aliases) {
@@ -353,14 +394,14 @@
             const nextLabels = all.map(name => low.indexOf(name.toLowerCase(), labelEnd)).filter(pos => pos >= labelEnd);
             const segmentEnd = nextLabels.length ? Math.min(...nextLabels) : line.length;
             const after = line.slice(labelEnd, segmentEnd);
-            const matches = [...after.matchAll(/(?:^|\D)(\d{1,3})(?!\d)/g)].map(m => Number(m[1])).filter(v => v <= 120);
+            const matches = [...after.matchAll(/(?:^|\D)(\d{1,3})(?!\d)/g)].map(m => Number(m[1])).filter(v => v >= statMin && v <= statMax);
             // In these card reports, a red progression bonus can precede the actual stat (e.g. +7 90).
             // The final value in the row is the displayed card stat.
             if (matches.length) return matches[matches.length - 1];
             const nextIndex = lines.indexOf(line) + 1;
             const next = lines[nextIndex] || "";
             const nextMatch = next.match(/^\s*(\d{1,3})\s*$/);
-            if (nextMatch && Number(nextMatch[1]) <= 120) return Number(nextMatch[1]);
+            if (nextMatch && Number(nextMatch[1]) >= statMin && Number(nextMatch[1]) <= statMax) return Number(nextMatch[1]);
           }
         }
         // Fallback for OCR that collapses line breaks: bound each value to the next known stat label.
@@ -373,7 +414,7 @@
           const labelEnd = idx + alias.length;
           const nextLabels = all.map(name => lowCompact.indexOf(name.toLowerCase(), labelEnd)).filter(pos => pos >= labelEnd);
           const end = nextLabels.length ? Math.min(...nextLabels) : compact.length;
-          const matches = [...compact.slice(labelEnd, end).matchAll(/(?:^|\D)(\d{1,3})(?!\d)/g)].map(m => Number(m[1])).filter(v => v <= 120);
+          const matches = [...compact.slice(labelEnd, end).matchAll(/(?:^|\D)(\d{1,3})(?!\d)/g)].map(m => Number(m[1])).filter(v => v >= statMin && v <= statMax);
           if (matches.length) return matches[matches.length - 1];
         }
         return null;
@@ -407,7 +448,7 @@
         $("weak-foot").value = "";
         skillInputs.forEach(input => { input.checked = false; });
         for (const a of attributes) {
-          const value = findNumberAfterLabel(normalized, [a.en, ...a.aliases]);
+          const value = findNumberAfterLabel(normalized, [a.label.en, a.label.zh, ...a.aliases]);
           if (value !== null) { $("stat-" + a.id).value = value; parsed++; }
         }
         // Do not treat the body-model field "Leg Length Based Height / 腿长等效身高" as card height.
@@ -417,9 +458,9 @@
             || heightSource.match(/(?:\d{1,2}\s*岁|年龄[^0-9]{0,8}\d{1,2})[^0-9]{0,20}(\d{3})\s*(?:cm|厘米)/i)
           : heightSource.match(/(?:\bHeight\b|身高)[^0-9]{0,16}(\d{3})\s*(?:cm|厘米)?/i)
             || heightSource.match(/(\d{3})\s*(?:cm|厘米)/i);
-        if (heightMatch && Number(heightMatch[1]) >= 130 && Number(heightMatch[1]) <= 230) { $("height").value = heightMatch[1]; parsed++; }
+        if (heightMatch && Number(heightMatch[1]) >= config.recognitionRanges.heightCm.min && Number(heightMatch[1]) <= config.recognitionRanges.heightCm.max) { $("height").value = heightMatch[1]; parsed++; }
         const reachMatch = normalized.match(/(?:伸腿覆盖直径|Leg\s*(?:Reach\s*Diameter|Coverage\s*Radius))[^0-9]{0,20}(\d{2,3})\s*(?:cm|厘米)?/i);
-        if (reachMatch && Number(reachMatch[1]) >= 80 && Number(reachMatch[1]) <= 250) $("leg-reach").value = reachMatch[1];
+        if (reachMatch && Number(reachMatch[1]) >= config.recognitionRanges.legReachCm.min && Number(reachMatch[1]) <= config.recognitionRanges.legReachCm.max) $("leg-reach").value = reachMatch[1];
         const footText = normalized.toLowerCase();
         const footLabel = /weak\s*foot\s*accuracy|非惯用脚精度|弱脚精度/i.exec(footText);
         const footLine = footLabel ? footText.slice(Math.max(0, footLabel.index - 20), footLabel.index + 140) : "";
@@ -437,8 +478,8 @@
         const skillsSection = normalized.match(/---\s*(?:skills|技能|球员技巧)\s*---([\s\S]*?)(?=\n---|$)/i);
         const ocrNorm = norm(skillsSection ? skillsSection[1] : normalized);
         for (const input of skillInputs) {
-          const item = skillList.find(s => s[0] === input.dataset.skill);
-          const aliases = item.slice(1).map(norm);
+          const item = skillList.find(skill => skill.id === input.dataset.skill);
+          const aliases = [item.label.en, item.label.zh, ...item.aliases].map(norm);
           if (aliases.some(alias => alias && skillTextHasAlias(ocrNorm, alias))) {
             if (!input.checked) { input.checked = true; detectedSkills++; }
           }
@@ -468,7 +509,14 @@
         return canvas;
       }
       async function recognizePaddleValueColumns(ocr, bitmap, layout) {
-        const attackLabels = ["Attacking Awareness", "Ball Control", "Dribbling", "Tight Possession", "Low Pass", "Lofted Pass", "Finishing", "Heading", "Set Piece Taking", "Curl"];
+        const configuredLabel = (id, fallback) => attributes.find(attribute => attribute.id === id)?.label.en || fallback;
+        const attackLabels = [
+          configuredLabel("attacking_awareness", "Attacking Awareness"), configuredLabel("ball_control", "Ball Control"),
+          configuredLabel("dribbling", "Dribbling"), configuredLabel("tight_possession", "Tight Possession"),
+          configuredLabel("low_pass", "Low Pass"), configuredLabel("lofted_pass", "Lofted Pass"),
+          configuredLabel("finishing", "Finishing"), configuredLabel("heading", "Heading"),
+          configuredLabel("set_piece_taking", "Set Piece Taking"), configuredLabel("curl", "Curl")
+        ];
         // The defensive column order differs between the Chinese report and English details layouts.
         const defenseLabels = layout === "zh-report" ? [
           "Defensive Awareness", "Tackling", "Aggression", "Defensive Engagement",
@@ -477,7 +525,12 @@
           "Defensive Awareness", "Defensive Engagement", "Tackling", "Aggression",
           "GK Awareness", "GK Catching", "GK Parrying", "GK Reflexes", "GK Reach"
         ];
-        const physicalLabels = ["Speed", "Acceleration", "Kicking Power", "Jumping", "Physical Contact", "Balance", "Stamina"];
+        const physicalLabels = [
+          configuredLabel("speed", "Speed"), configuredLabel("acceleration", "Acceleration"),
+          configuredLabel("kicking_power", "Kicking Power"), configuredLabel("jumping", "Jumping"),
+          configuredLabel("physical_contact", "Physical Contact"), configuredLabel("balance", "Balance"),
+          configuredLabel("stamina", "Stamina")
+        ];
         const columns = layout === "zh-report" ? [
           // Read the colored value badges only; red +N progression text sits to their left.
           { labels: attackLabels, x: 0.408, y: 0.31, w: 0.037, h: 0.335, first: 0.333, pitch: 0.0322 },
@@ -495,7 +548,7 @@
           const detected = (result?.items || []).flatMap(item => {
             const text = String(item.text || "").trim();
             const match = /^(\d{2,3})$/.exec(text);
-            if (!match || Number(match[1]) > 120) return [];
+            if (!match || Number(match[1]) < statMin || Number(match[1]) > statMax) return [];
             const poly = item.poly || [];
             if (!poly.length) return [];
             const centerY = poly.reduce((sum, point) => sum + point[1], 0) / poly.length / crop.height;
@@ -512,7 +565,7 @@
             if (!old || candidate.score > old.score) rows.set(candidate.row, candidate);
           }
           if (rows.size < column.labels.length) {
-            const ordered = (result?.items || []).map(item => String(item.text || "").trim()).filter(text => /^\d{2,3}$/.test(text)).map(Number).filter(value => value <= 120);
+            const ordered = (result?.items || []).map(item => String(item.text || "").trim()).filter(text => /^\d{1,3}$/.test(text)).map(Number).filter(value => value >= statMin && value <= statMax);
             if (ordered.length === column.labels.length) ordered.forEach((value, row) => rows.set(row, { value }));
           }
           for (const [row, item] of [...rows].sort((a, b) => a[0] - b[0])) statLines.push(`${column.labels[row]} ${item.value}`);
@@ -527,7 +580,7 @@
         const values = (result?.items || [])
           .flatMap(item => String(item.text || "").match(/\d{3}/g) || [])
           .map(Number)
-          .filter(value => value >= 130 && value <= 230);
+          .filter(value => value >= config.recognitionRanges.heightCm.min && value <= config.recognitionRanges.heightCm.max);
         return values.length ? `Height ${values[0]} cm` : "";
       }
       function chooseOcrLayout(bitmap) {
@@ -639,7 +692,7 @@
           $("ocr-text").value = combined;
           parseOCR(combined, layout);
           if (layout === "en-details" || layout === "zh-report") {
-            const statCount = attributes.filter(attribute => findNumberAfterLabel(combined, [attribute.en, ...attribute.aliases]) !== null).length;
+            const statCount = attributes.filter(attribute => findNumberAfterLabel(combined, [attribute.label.en, attribute.label.zh, ...attribute.aliases]) !== null).length;
             const layoutName = layout === "zh-report" ? tr("Chinese report", "中文报告") : tr("English details", "英文详情");
             setOcrStatus(`PaddleOCR (${layoutName}) read ${statCount}/16 target stat values.`, `PaddleOCR（${layoutName}）从数值框读取到 ${statCount}/16 项关键属性。`, statCount === 16 ? "status ok" : "status");
           }
@@ -665,20 +718,20 @@
         $("leg-reach").placeholder = tr("e.g. 167", "例如 167");
         $("ocr-text").placeholder = tr("OCR text appears here. You can also paste card text and choose Extract fields.", "识别结果会显示在这里，也可以粘贴卡片文字后点“从文字提取”。");
         $("ocr-details-summary").textContent = tr("OCR text · paste text manually", "查看 OCR 原文 · 手动粘贴识别文字");
+        $("stat-range-hint").textContent = tr(`Card values ${statMin}–${statMax}`, `卡面值 ${statMin}–${statMax}`);
 
         [...fieldRoot.children].forEach((group, index) => {
-          const tier = index + 1;
-          const en = {1:"Tier 1",2:"Tier 2",3:"Tier 3",4:"Tier 4"}[tier];
-          const weight = {1:"40%",2:"32%",3:"15%",4:"3%"}[tier];
-          group.querySelector(".tier-title").innerHTML = `${tr(en, tierNames[tier])} <span>${tr("Tier weight", "档位权重")} ${weight}</span>`;
+          const tier = tiers[index];
+          const total = attributes.filter(attribute => attribute.tier === tier.id).reduce((sum, attribute) => sum + attributeWeights.get(attribute.id).currentPercent, 0);
+          group.querySelector(".tier-title").innerHTML = `${tr(tier.label.en, tier.label.zh)} <span>${tr("Tier weight", "档位权重")} ${percentText(total)}</span>`;
         });
         statInputs.forEach(input => {
           const a = attributes.find(item => item.id === input.dataset.stat);
-          input.closest(".field").querySelector("label").innerHTML = `${tr(a.en, a.name)}${a.T ? ` <span class="sub">· T=${a.T}</span>` : ""}`;
+          input.closest(".field").querySelector("label").innerHTML = `${tr(a.label.en, a.label.zh)}${a.breakpoint !== null ? ` <span class="sub">· T=${a.breakpoint}</span>` : ""}`;
         });
         skillInputs.forEach(input => {
-          const item = skillList.find(skill => skill[0] === input.dataset.skill);
-          input.closest(".skill").querySelector("span").textContent = tr(item[1], item[2]);
+          const item = skillList.find(skill => skill.id === input.dataset.skill);
+          input.closest(".skill").querySelector("span").textContent = tr(item.label.en, item.label.zh);
         });
         if (selectedFile) {
           $("file-name").textContent = `${selectedFile.name} · ${tr("Image selected", "已选择图片")}`;
