@@ -73,7 +73,8 @@
     .field input:focus, .field select:focus { border-color: var(--green); box-shadow: 0 0 0 3px #a4e76e22; }
     .field input.invalid { border-color: var(--red); }
     .field input[type=number] { font-variant-numeric: tabular-nums; }
-    .identity-grid { display: grid; grid-template-columns: 1fr 140px; gap: 12px; }\n    .identity-grid .field:nth-child(2), .attributes.triple .field:first-child { display: none; }
+    .identity-grid { display: grid; grid-template-columns: 1fr 140px; gap: 12px; }
+    .identity-grid .field:nth-child(2), .attributes.triple .field:first-child { display: none; }\n    .identity-grid .field:nth-child(2), .attributes.triple .field:first-child { display: none; }
     .attributes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .attributes.triple { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .field .sub { color: var(--muted); font-size: 12px; font-weight: 500; }
@@ -421,8 +422,6 @@
         });
         const heightValue = $("height").value;
         const footValue = $("weak-foot").value;
-        if (heightValue === "" || Number(heightValue) < config.inputRanges.heightCm.min || Number(heightValue) > config.inputRanges.heightCm.max) missing.push(tr("Height", "身高"));
-        if (footValue === "") missing.push(tr("Weak Foot Accuracy", "非惯用脚精度"));
         if (missing.length) {
           hasCalculated = false;
           lastScores = null;
@@ -453,14 +452,13 @@
         }
         const skillCount = skillInputs.filter(i => i.checked).length;
         const skillScore = skillCount * bonuses.stSkillPointsEach;
-        const footScore = Number(footValue) * bonuses.weakFootPointsPerLevel;
-        const heightScore = Math.max(bonuses.height.minimumPoints, (Number(heightValue) - bonuses.height.baseCm) / bonuses.height.centimetersPerPoint);
+        // Height and weak-foot accuracy are intentionally excluded for this position.
+        const footScore = 0;
+        const heightScore = 0;
         const specialTotal = skillScore + footScore + heightScore;
         const total = attributeTotal + specialTotal;
         rows.push(`<div class="break-row"><span>${tr("Special Bonus Score", "特殊加分小计")}</span><strong>+${specialTotal.toFixed(2)}</strong></div>`);
         rows.push(`<div class="break-row"><span>${tr(`ST Skills (${skillCount} × ${bonuses.stSkillPointsEach})`, `ST 技能 (${skillCount} × ${bonuses.stSkillPointsEach})`)}</span><strong>+${skillScore.toFixed(2)}</strong></div>`);
-        rows.push(`<div class="break-row"><span>${tr(`Weak Foot Accuracy (${footValue} × ${bonuses.weakFootPointsPerLevel})`, `非惯用脚精度 (${footValue} × ${bonuses.weakFootPointsPerLevel})`)}</span><strong>+${footScore.toFixed(2)}</strong></div>`);
-        rows.push(`<div class="break-row"><span>${tr(`Height (${heightValue} cm)`, `身高 (${heightValue} cm)`)}</span><strong>+${heightScore.toFixed(2)}</strong></div>`);
         rows.push(`<div class="break-row total"><span>${tr("Total", "总分")}</span><strong>${total.toFixed(2)}</strong></div>`);
         lastScores = {
           attributeTotal, specialTotal, total, attributeRows, skillCount, skillScore, footScore, heightScore,
@@ -497,7 +495,6 @@
           }),
           "",
           `${tr("ST Skills", "ST 技能")} (${lastScores.skillCount}): ${selectedSkills.length ? selectedSkills.join(", ") : noValue}`,
-          `${tr("Weak Foot Accuracy", "非惯用脚精度")}: ${lastScores.footValue} (+${lastScores.footScore.toFixed(2)})`,
           `${tr("Height", "身高")}: ${lastScores.heightValue} cm (+${lastScores.heightScore.toFixed(2)})`
         ].join("\n");
       }
