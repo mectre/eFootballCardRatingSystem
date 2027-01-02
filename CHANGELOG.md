@@ -11,6 +11,13 @@ This project follows Semantic Versioning. Since the app is still in beta, releas
 - Added the Center Forward scoring config and calculator page, reusing the shared catalog, breakpoint logic, Show Time skill bonuses, weak-foot accuracy bonus, height bonus, and browser-based OCR flow.
 - 新增中锋评分配置和计算页面，沿用全局属性目录、收益拐点逻辑、Show Time 技能加分、非惯用脚精度加分、身高加分及浏览器本地图片识别流程。
 
+## [0.3.2] - 2027-01-02
+
+### Fixed / 修复
+
+- Corrected the Chinese position label on the Center Forward page from “中锋 · SS” to “中锋 · CF”.
+- 修正中锋页面语言选择器左侧的位置标签，将错误的“中锋 · SS”改为“中锋 · CF”。
+
 ## [0.3.1] - 2027-01-01
 
 ### Improved / 改进
