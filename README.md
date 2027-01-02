@@ -9,7 +9,8 @@ An in-browser tool for rating eFootball player cards by position. The score belo
 ## Available positions
 
 - Shadow Striker (SS) and Center Forward (CF): scoring calculators available
-- Cut-in Winger: scoring calculator available\n- Crossing Winger, Attacking Midfielder, Central Midfielder, Defensive Midfielder, Offensive Full-back, Defensive Full-back, Center Back, and Goalkeeper: position pages are ready; scoring rules are being defined
+- Cut-in Winger: scoring calculator available
+- Crossing Winger, Attacking Midfielder, Central Midfielder, Defensive Midfielder, Offensive Full-back, Defensive Full-back, Center Back, and Goalkeeper: position pages are ready; scoring rules are being defined
 
 ## Image recognition
 
