@@ -485,7 +485,7 @@
           `- ${tr("Weak Foot Accuracy Bonus", "非惯用脚精度加分", "逆足精度ボーナス")}: +${lastScores.footScore.toFixed(2)}`,
           `- ${tr("Height Bonus", "身高加分", "身長ボーナス")}: +${lastScores.heightScore.toFixed(2)}`,
           `${tr("Total Score", "总评分", "合計スコア")}: ${lastScores.total.toFixed(2)} ${tr("pts", "分", "点")}`
-        ].join("\\n");
+        ].join("\n");
       }
       $("copy-result").addEventListener("click", async () => {
         if (!lastScores) return;
