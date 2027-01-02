@@ -1,6 +1,6 @@
 # eFootball Card Rating System
 
-**Current version: 0.5.0 (public beta)**
+**Current version: 0.5.1 (public beta)**
 
 [Open the app](https://mectre.github.io/eFootballCardRatingSystem/) · [Configuration guide](CONFIGURATION.md) · [Changelog](CHANGELOG.md)
 
@@ -22,7 +22,7 @@ The result panel separates base-attribute and special-bonus scores. You can copy
 
 ## Versioning and updates
 
-The project uses Semantic Versioning. While it is in beta, versions use `0.y.z`; the current version is `0.5.0`. Updates are recorded in [CHANGELOG.md](CHANGELOG.md) and the Git commit history. A Git tag can mark a particular version; a GitHub Release page is optional. New work goes under `Unreleased` until it is included in a version.
+The project uses Semantic Versioning. While it is in beta, versions use `0.y.z`; the current version is `0.5.1`. Updates are recorded in [CHANGELOG.md](CHANGELOG.md) and the Git commit history. A Git tag can mark a particular version; a GitHub Release page is optional. New work goes under `Unreleased` until it is included in a version.
 
 To use your own Shadow Striker weights, edit [`positions/ss/config.js`](positions/ss/config.js). Shared attribute definitions, ST skills, OCR aliases, and breakpoints are in [`data/catalog.js`](data/catalog.js). See the [configuration guide](CONFIGURATION.md) for tier sharing, per-attribute overrides, and bonus formulas.
 
