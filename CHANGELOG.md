@@ -6,6 +6,13 @@ This project follows Semantic Versioning. Since the app is still in beta, releas
 
 ## [Unreleased / 未发布]
 
+## [0.4.1] - 2027-01-03
+
+### Fixed / 修复
+
+- Hid Leg Reach Diameter from the SS, CF, and Cut-in Winger pages because it is not used in scoring. Updated the Cut-in Winger score explanation to show only its actual Show Time bonus.
+- 隐藏 SS、CF 和内切型边锋页面中不参与评分的伸腿覆盖直径；同时修正内切型边锋的评分说明，只保留实际生效的 Show Time 技能加分。
+
 ## [0.4.0] - 2027-01-02
 
 ### Added / 新增
