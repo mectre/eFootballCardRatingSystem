@@ -279,7 +279,7 @@
         if (skill) return skill.label.ja;
         const countStatus = en.match(/^Filled (\d+) numeric fields and found (\d+) ST skills\. Review all values\.$/);
         if (countStatus) return `数値項目を${countStatus[1]}件入力し、Show Timeスキルを${countStatus[2]}個検出しました。すべて確認してください。`;
-        const statStatus = en.match(/^Image recognition \((.+)\) read (\d+)\/16 target stat values\.$/);
+        const statStatus = en.match(/^Image recognition \((.+)\) read (\d+)\/15 target stat values\.$/);
         if (statStatus) return `画像認識（${statStatus[1]}）で対象能力値を15項目中${statStatus[2]}項目読み取りました。`;
         const regionStatus = en.match(/^Image recognition: reading region (\d+)\/(\d+)…$/);
         if (regionStatus) return `画像認識：領域${regionStatus[1]} / ${regionStatus[2]}を認識中…`;
