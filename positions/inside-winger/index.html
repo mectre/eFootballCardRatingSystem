@@ -483,7 +483,7 @@
           `${tr("Special Scores", "特殊评分", "特別加点")}: `,
           `- ${tr("Show Time Skill Bonus", "Show Time 技能加分", "Show Timeスキル加点")}: +${lastScores.skillScore.toFixed(2)}`,
           `${tr("Total Score", "总评分", "合計スコア")}: ${lastScores.total.toFixed(2)} ${tr("pts", "分", "点")}`
-        ].join("\\n");
+        ].join("\n");
       }
       $("copy-result").addEventListener("click", async () => {
         if (!lastScores) return;
