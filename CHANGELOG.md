@@ -6,6 +6,13 @@ This project follows Semantic Versioning. Since the app is still in beta, releas
 
 ## [Unreleased / 未发布]
 
+## [0.5.0] - 2027-01-03
+
+### Added / 新增
+
+- Added the Crossing Winger scoring calculator with 13 attributes and individual weights of 16%, 8%, 5%, and 2.5% by tier. It reuses global breakpoints and adds 1 point per Show Time skill; height and weak-foot accuracy do not affect the score.
+- 新增传中型边锋评分计算器，包含 13 项属性，四档单项权重分别为 16%、8%、5% 和 2.5%。沿用全局收益拐点，每个 Show Time 技能加 1 分；身高和非惯用脚精度不参与评分。
+
 ## [0.4.1] - 2027-01-03
 
 ### Fixed / 修复
