@@ -6,9 +6,10 @@ This project follows Semantic Versioning. Since the app is still in beta, releas
 
 ## [Unreleased / 未发布]
 
-No unreleased changes yet.
+### Added / 新增
 
-目前没有尚未发布的改动。
+- Added the Center Forward scoring config and calculator page, reusing the shared catalog, breakpoint logic, Show Time skill bonuses, weak-foot accuracy bonus, height bonus, and browser-based OCR flow.
+- 新增中锋评分配置和计算页面，沿用全局属性目录、收益拐点逻辑、Show Time 技能加分、非惯用脚精度加分、身高加分及浏览器本地图片识别流程。
 
 ## [0.3.1] - 2027-01-01
 
