@@ -1,6 +1,6 @@
 # eFootball Card Rating System
 
-**Current version: 0.3.2 (public beta)**
+**Current version: 0.4.0 (public beta)**
 
 [Open the app](https://mectre.github.io/eFootballCardRatingSystem/) · [Configuration guide](CONFIGURATION.md) · [Changelog](CHANGELOG.md)
 
@@ -9,7 +9,7 @@ An in-browser tool for rating eFootball player cards by position. The score belo
 ## Available positions
 
 - Shadow Striker (SS) and Center Forward (CF): scoring calculators available
-- Cut-in Winger, Crossing Winger, Attacking Midfielder, Central Midfielder, Defensive Midfielder, Offensive Full-back, Defensive Full-back, Center Back, and Goalkeeper: position pages are ready; scoring rules are being defined
+- Cut-in Winger: scoring calculator available\n- Crossing Winger, Attacking Midfielder, Central Midfielder, Defensive Midfielder, Offensive Full-back, Defensive Full-back, Center Back, and Goalkeeper: position pages are ready; scoring rules are being defined
 
 ## Image recognition
 
@@ -21,7 +21,7 @@ The result panel separates base-attribute and special-bonus scores. You can copy
 
 ## Versioning and updates
 
-The project uses Semantic Versioning. While it is in beta, versions use `0.y.z`; the current version is `0.3.1`. Updates are recorded in [CHANGELOG.md](CHANGELOG.md) and the Git commit history. A Git tag can mark a particular version; a GitHub Release page is optional. New work goes under `Unreleased` until it is included in a version.
+The project uses Semantic Versioning. While it is in beta, versions use `0.y.z`; the current version is `0.4.0`. Updates are recorded in [CHANGELOG.md](CHANGELOG.md) and the Git commit history. A Git tag can mark a particular version; a GitHub Release page is optional. New work goes under `Unreleased` until it is included in a version.
 
 To use your own Shadow Striker weights, edit [`positions/ss/config.js`](positions/ss/config.js). Shared attribute definitions, ST skills, OCR aliases, and breakpoints are in [`data/catalog.js`](data/catalog.js). See the [configuration guide](CONFIGURATION.md) for tier sharing, per-attribute overrides, and bonus formulas.
 
