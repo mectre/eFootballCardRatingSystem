@@ -1,6 +1,6 @@
 # eFootball Card Rating System
 
-**Current version: 0.3.1 (public beta)**
+**Current version: 0.3.2 (public beta)**
 
 [Open the app](https://mectre.github.io/eFootballCardRatingSystem/) · [Configuration guide](CONFIGURATION.md) · [Changelog](CHANGELOG.md)
 
@@ -8,8 +8,8 @@ An in-browser tool for rating eFootball player cards by position. The score belo
 
 ## Available positions
 
-- Shadow Striker (SS): scoring calculator available
-- Center Forward, Cut-in Winger, Crossing Winger, Attacking Midfielder, Central Midfielder, Defensive Midfielder, Offensive Full-back, Defensive Full-back, Center Back, and Goalkeeper: position pages are ready; scoring rules are being defined
+- Shadow Striker (SS) and Center Forward (CF): scoring calculators available
+- Cut-in Winger, Crossing Winger, Attacking Midfielder, Central Midfielder, Defensive Midfielder, Offensive Full-back, Defensive Full-back, Center Back, and Goalkeeper: position pages are ready; scoring rules are being defined
 
 ## Image recognition
 
