@@ -6,6 +6,14 @@ This project follows Semantic Versioning. Since the app is still in beta, releas
 
 ## [Unreleased / 未发布]
 
+## [0.5.2] - 2027-01-03
+
+### Changed / 修改
+
+- Simplified copied score summaries to include only the player name, base-attribute score, each applicable special-score item, and total score. Added explicit English, Chinese, and Japanese labels.
+- 精简复制导出的评分结果，仅保留球员姓名、基础属性得分、各项适用的特殊评分和总评分，并补齐中、英、日三种语言的标签。
+
+
 ## [0.5.1] - 2027-01-03
 
 ### Changed / 修改

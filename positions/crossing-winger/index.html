@@ -476,25 +476,13 @@
       $("calculate").addEventListener("click", compute);
 
       function resultAsText() {
-        const noValue = tr("Not provided", "未填写");
-        const selectedSkills = lastScores.selectedSkills.map(id => {
-          const skill = skillList.find(item => item.id === id);
-          return skill ? tr(skill.label.en, skill.label.zh) : id;
-        });
+        const playerName = $("card-name").value.trim() || tr("Not provided", "未填写", "未入力");
         return [
-          `${tr("Player / Card name", "球员 / 卡片名称")}: ${$("card-name").value.trim() || noValue}`,
-          `${tr(config.position.label.en, config.position.label.zh)} · ${tr("Rating", "评分")}`,
-          `${tr("Base Attribute Score", "基础属性得分")}: ${lastScores.attributeTotal.toFixed(2)}`,
-          `${tr("Special Bonus Score", "特殊加分")}: +${lastScores.specialTotal.toFixed(2)}`,
-          `${tr("Total Score", "总分")}: ${lastScores.total.toFixed(2)} ${tr("pts", "分")}`,
-          "",
-          `${tr("Attribute Scores", "属性得分")}:`,
-          ...lastScores.attributeRows.map(row => {
-            const attribute = attributes.find(item => item.id === row.id);
-            return `- ${tr(attribute.label.en, attribute.label.zh)} (${row.value}): ${row.score.toFixed(2)}`;
-          }),
-          "",
-          `${tr("ST Skills", "ST 技能")} (${lastScores.skillCount}): ${selectedSkills.length ? selectedSkills.join(", ") : noValue}`,
+          `${tr("Player Name", "球员姓名", "選手名")}: ${playerName}`,
+          `${tr("Base Attribute Score", "基础属性得分", "基本能力値スコア")}: ${lastScores.attributeTotal.toFixed(2)}`,
+          `${tr("Special Scores", "特殊评分", "特別加点")}: `,
+          `- ${tr("Show Time Skill Bonus", "Show Time 技能加分", "Show Timeスキル加点")}: +${lastScores.skillScore.toFixed(2)}`,
+          `${tr("Total Score", "总评分", "合計スコア")}: ${lastScores.total.toFixed(2)} ${tr("pts", "分", "点")}`
         ].join("\n");
       }
       $("copy-result").addEventListener("click", async () => {
