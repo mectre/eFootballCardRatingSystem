@@ -16,16 +16,16 @@ window.EFOOTBALL_CARD_RATING_CONFIG = {
   },
   scoring: {
     tiers: [
-      { id: 1, label: { en: "Tier 1", zh: "第一档", ja: "第1段階" }, weightPercent: 15 },
-      { id: 2, label: { en: "Tier 2", zh: "第二档", ja: "第2段階" }, weightPercent: 45 },
-      { id: 3, label: { en: "Tier 3", zh: "第三档", ja: "第3段階" }, weightPercent: 24 },
-      { id: 4, label: { en: "Tier 4", zh: "第四档", ja: "第4段階" }, weightPercent: 6 }
+      { id: 1, label: { en: "Tier 1", zh: "第一档", ja: "第1段階" }, weightPercent: 30 },
+      { id: 2, label: { en: "Tier 2", zh: "第二档", ja: "第2段階" }, weightPercent: 36 },
+      { id: 3, label: { en: "Tier 3", zh: "第三档", ja: "第3段階" }, weightPercent: 20 },
+      { id: 4, label: { en: "Tier 4", zh: "第四档", ja: "第4段階" }, weightPercent: 9 }
     ],
     attributes: [
       { id: "speed", tier: 1 },
+      { id: "finishing", tier: 1 },
       { id: "acceleration", tier: 2 },
       { id: "attacking_awareness", tier: 2 },
-      { id: "finishing", tier: 2 },
       { id: "ball_control", tier: 2 },
       { id: "dribbling", tier: 2 },
       { id: "tight_possession", tier: 3 },
