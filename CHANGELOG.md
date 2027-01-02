@@ -4,7 +4,15 @@ This project follows Semantic Versioning. Since the app is still in beta, releas
 
 本项目使用语义化版本号。应用仍处于测试阶段，因此版本号采用 `0.y.z`。
 
-## [Unreleased / 未发布]\n\n## [0.4.0] - 2027-01-02\n\n### Added / 新增\n\n- Added the Cut-in Winger scoring calculator with 13 attributes and the agreed 15% / 45% / 24% / 6% tier weights. It reuses shared breakpoints and Show Time bonuses; height and weak-foot accuracy do not affect the score.\n- 新增内切型边锋评分计算器，采用确认的 13 项属性及 15% / 45% / 24% / 6% 档位权重，沿用全局收益拐点和 Show Time 技能加分；身高与非惯用脚精度不参与评分。\n
+## [Unreleased / 未发布]
+
+## [0.4.0] - 2027-01-02
+
+### Added / 新增
+
+- Added the Cut-in Winger scoring calculator with 13 attributes and the agreed 15% / 45% / 24% / 6% tier weights. It reuses shared breakpoints and Show Time bonuses; height and weak-foot accuracy do not affect the score.
+- 新增内切型边锋评分计算器，采用确认的 13 项属性及 15% / 45% / 24% / 6% 档位权重，沿用全局收益拐点和 Show Time 技能加分；身高与非惯用脚精度不参与评分。
+
 
 ### Added / 新增
 
