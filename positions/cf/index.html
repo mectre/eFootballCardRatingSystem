@@ -244,10 +244,13 @@
         configFailure("Rating config or shared catalog is missing or unsupported.", "评分配置或全局字典缺失或版本不支持。请检查 data/catalog.js 和 positions/cf/config.js。");
       }
       const { tiers, bonuses } = config.scoring;
+      // OCR owns the complete shared catalog; scoring owns only this position's configured subset.
+      const globalAttributes = catalog.attributes;
       const attributes = config.scoring.attributes.map(setting => {
-        const globalAttribute = catalog.attributes.find(attribute => attribute.id === setting.id);
+        const globalAttribute = globalAttributes.find(attribute => attribute.id === setting.id);
         return globalAttribute ? { ...globalAttribute, ...setting, breakpoint: globalAttribute.breakpoint } : { ...setting };
       });
+      let recognizedAttributeValues = Object.create(null);
       const skillList = catalog.skills;
       const statMin = config.statValueRange.min;
       const statMax = config.statValueRange.max;
@@ -279,8 +282,8 @@
         if (skill) return skill.label.ja;
         const countStatus = en.match(/^Filled (\d+) numeric fields and found (\d+) ST skills\. Review all values\.$/);
         if (countStatus) return `数値項目を${countStatus[1]}件入力し、Show Timeスキルを${countStatus[2]}個検出しました。すべて確認してください。`;
-        const statStatus = en.match(/^Image recognition \((.+)\) read (\d+)\/15 target stat values\.$/);
-        if (statStatus) return `画像認識（${statStatus[1]}）で対象能力値を15項目中${statStatus[2]}項目読み取りました。`;
+        const statStatus = en.match(/^Image recognition \((.+)\) read (\d+)\/(\d+) catalog attributes\.$/);
+        if (statStatus) return `画像認識（${statStatus[1]}）で全${statStatus[3]}項目中${statStatus[2]}項目の能力値を読み取りました。`;
         const regionStatus = en.match(/^Image recognition: reading region (\d+)\/(\d+)…$/);
         if (regionStatus) return `画像認識：領域${regionStatus[1]} / ${regionStatus[2]}を認識中…`;
         if (en.startsWith("Image recognition failed: ")) return `画像認識に失敗しました：${en.slice("Image recognition failed: ".length)}`;
@@ -556,7 +559,7 @@
       function norm(s) { return s.toLowerCase().replace(/[\s\-–—_·・:：*＊★☆]/g, "").replace(/[|丨]/g, "1"); }
       function findNumberAfterLabel(text, aliases) {
         const lines = text.split(/\n+/).map(s => s.trim()).filter(Boolean);
-        const all = [...new Set(attributes.flatMap(a => [a.label.en, a.label.zh, a.label.ja, ...a.aliases]))].sort((a, b) => b.length - a.length);
+        const all = [...new Set(globalAttributes.flatMap(a => [a.label.en, a.label.zh, a.label.ja, ...a.aliases]))].sort((a, b) => b.length - a.length);
         for (const line of lines) {
           const low = line.toLowerCase();
           for (const alias of aliases) {
@@ -617,10 +620,20 @@
         invalidateScore();
         $("weak-foot").value = "";
         skillInputs.forEach(input => { input.checked = false; });
-        for (const a of attributes) {
+        // Extract every catalog attribute, then copy only configured CF inputs into the scoring form.
+        const nextAttributeValues = Object.create(null);
+        for (const a of globalAttributes) {
           const value = findNumberAfterLabel(normalized, [a.label.en, a.label.zh, a.label.ja, ...a.aliases]);
-          if (value !== null) { $("stat-" + a.id).value = value; parsed++; }
+          if (value === null) continue;
+          nextAttributeValues[a.id] = value;
+          const scoringInput = $("stat-" + a.id);
+          if (scoringInput) { scoringInput.value = value; parsed++; }
         }
+        recognizedAttributeValues = nextAttributeValues;
+        window.EFOOTBALL_CARD_OCR_RESULT = {
+          attributes: { ...recognizedAttributeValues },
+          recognizedAttributeCount: Object.keys(recognizedAttributeValues).length
+        };
         // Do not treat the body-model field "Leg Length Based Height / 腿长等效身高" as card height.
         const heightSource = normalized.replace(/(?:腿长等效身高|脚長に基づく身長|Leg\s*Length\s*Based\s*Height)[^\n]*/gi, "");
         const heightMatch = layout === "zh-report"
@@ -693,22 +706,19 @@
         return canvas;
       }
       async function recognizePaddleValueColumns(ocr, bitmap, layout) {
-        const configuredLabel = (id, fallback) => attributes.find(attribute => attribute.id === id)?.label.en || fallback;
+        const catalogLabel = id => globalAttributes.find(attribute => attribute.id === id)?.label.en || id;
+        // Source-layout row orders are independent of each position's scoring configuration.
         const attackLabels = [
-          configuredLabel("attacking_awareness", "Attacking Awareness"), configuredLabel("ball_control", "Ball Control"),
-          configuredLabel("dribbling", "Dribbling"), configuredLabel("tight_possession", "Tight Possession"),
-          configuredLabel("low_pass", "Low Pass"), configuredLabel("finishing", "Finishing"),
-          configuredLabel("heading", "Heading"), configuredLabel("curl", "Curl")
-        ];
-        // CF has no defensive scoring attributes; keep this column empty rather than
-        // mapping SS defensive values into unrelated Center Forward fields.
-        const defenseLabels = [];
+          "attacking_awareness", "ball_control", "dribbling", "tight_possession",
+          "low_pass", "lofted_pass", "finishing", "heading", "set_piece_taking", "curl"
+        ].map(catalogLabel);
+        const defenseLabels = [
+          "defensive_awareness", "tackling", "aggression", "defensive_engagement"
+        ].map(catalogLabel);
         const physicalLabels = [
-          configuredLabel("speed", "Speed"), configuredLabel("acceleration", "Acceleration"),
-          configuredLabel("kicking_power", "Kicking Power"), configuredLabel("jumping", "Jumping"),
-          configuredLabel("physical_contact", "Physical Contact"), configuredLabel("balance", "Balance"),
-          configuredLabel("stamina", "Stamina")
-        ];
+          "speed", "acceleration", "kicking_power", "jumping",
+          "physical_contact", "balance", "stamina"
+        ].map(catalogLabel);
         const columns = layout === "zh-report" ? [
           // Read the colored value badges only; red +N progression text sits to their left.
           { labels: attackLabels, x: 0.408, y: 0.31, w: 0.037, h: 0.335, first: 0.333, pitch: 0.0322 },
@@ -916,9 +926,9 @@
           $("ocr-text").value = combined;
           parseOCR(combined, layout);
           if (layout === "en-details" || layout === "ja-details" || layout === "zh-report") {
-            const statCount = attributes.filter(attribute => findNumberAfterLabel(combined, [attribute.label.en, attribute.label.zh, attribute.label.ja, ...attribute.aliases]) !== null).length;
+            const statCount = Object.keys(recognizedAttributeValues).length;
             const layoutName = layout === "zh-report" ? tr("大众评球 screenshot", "大众评球截图") : layout === "ja-details" ? tr("eFHUB screenshot (Japanese)", "eFHUB 日文截图") : tr("eFHUB screenshot", "eFHUB 截图");
-            setOcrStatus(`Image recognition (${layoutName}) read ${statCount}/15 target stat values.`, `图片识别（${layoutName}）从数值框读取到 ${statCount}/15 项关键属性。`, statCount === 15 ? "status ok" : "status");
+            setOcrStatus(`Image recognition (${layoutName}) read ${statCount}/${globalAttributes.length} catalog attributes.`, `图片识别（${layoutName}）读取到 ${statCount}/${globalAttributes.length} 项全局属性。`, statCount === globalAttributes.length ? "status ok" : "status");
           }
         } catch (error) {
           console.error("OCR failed", error);
