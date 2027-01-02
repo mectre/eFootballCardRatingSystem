@@ -6,6 +6,13 @@ This project follows Semantic Versioning. Since the app is still in beta, releas
 
 ## [Unreleased / 未发布]
 
+## [0.5.1] - 2027-01-03
+
+### Changed / 修改
+
+- Rebalanced the Cut-in Winger scoring tiers to 30%, 36%, 20%, and 9% total tier weights, corresponding to per-attribute weights of 15%, 9%, 5%, and 3%. Moved Finishing into Tier 1; the base-attribute weight total is 95%.
+- 调整内切型边锋四档总权重为 30%、36%、20% 和 9%，对应单项属性权重 15%、9%、5% 和 3%。将射门提升至第一档，基础属性权重总和为 95%。
+
 ## [0.5.0] - 2027-01-03
 
 ### Added / 新增
